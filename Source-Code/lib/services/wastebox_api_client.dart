@@ -98,7 +98,7 @@ class WasteBoxApiClient {
       'name': name,
       'email': email,
       'password': password,
-      if (confirmPassword != null) 'confirmPassword': confirmPassword,
+      'confirmPassword': ?confirmPassword,
     });
     if (data is Map<String, dynamic>) {
       final user = data['user'] as Map<String, dynamic>? ?? {};
