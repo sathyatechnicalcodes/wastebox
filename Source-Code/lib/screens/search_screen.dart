@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/waste_items.dart';
 import '../models/waste_bin.dart';
 import '../theme/app_theme.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/waste_icon_badge.dart';
 import 'item_detail_screen.dart';
 
@@ -65,9 +66,11 @@ class _SearchScreenState extends State<SearchScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Search WasteBox')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
+      body: ResponsiveContainer(
+        maxWidth: 820,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
           TextField(
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
@@ -141,11 +144,42 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           const SizedBox(height: 6),
           if (matchingItems.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text(
-                'No matching waste items. Try "paper", "plastic", "food", or "batteries".',
-                style: TextStyle(color: AppTheme.mutedText),
+            Card(
+              color: AppTheme.softMint,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.search_off_rounded,
+                      color: AppTheme.primaryGreen,
+                      size: 36,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'No matching waste items found.',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.darkText,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Try "paper", "plastic", "food", or "batteries".',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppTheme.mutedText, fontSize: 13),
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _query = '');
+                      },
+                      icon: const Icon(Icons.clear_all_rounded, size: 18),
+                      label: const Text('Clear search'),
+                    ),
+                  ],
+                ),
               ),
             )
           else
@@ -247,6 +281,7 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
         ],
+        ),
       ),
     );
   }
