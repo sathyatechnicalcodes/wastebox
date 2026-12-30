@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["./.github/skills"],
+  "instructions": ["setup/AGENTS.md"],
+  "commands": {
+    "commit": {
+      "description": "Run the read-only commit audit, then optionally use the progression CHANGELOG workflow",
+      "template": "{file:setup/COMMIT_COMMAND.md}"
+    }
+  }
+}
