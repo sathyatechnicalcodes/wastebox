@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/daily_tips.dart';
 import '../theme/app_theme.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/waste_icon_badge.dart';
 
 class DailyTipsScreen extends StatefulWidget {
@@ -9,10 +10,12 @@ class DailyTipsScreen extends StatefulWidget {
     super.key,
     this.completedTipIds,
     this.onToggleTip,
+    this.onResetTips,
   });
 
   final Set<String>? completedTipIds;
   final ValueChanged<String>? onToggleTip;
+  final VoidCallback? onResetTips;
 
   @override
   State<DailyTipsScreen> createState() => _DailyTipsScreenState();
@@ -33,6 +36,25 @@ class _DailyTipsScreenState extends State<DailyTipsScreen> {
   };
 
   Set<String> get _activeCompletedIds => _localCompletedIds;
+
+  @override
+  void didUpdateWidget(covariant DailyTipsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.completedTipIds != oldWidget.completedTipIds &&
+        widget.completedTipIds != null) {
+      _localCompletedIds
+        ..clear()
+        ..addAll(widget.completedTipIds!);
+    }
+  }
+
+  void _resetAll() {
+    setState(_localCompletedIds.clear);
+    widget.onResetTips?.call();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Completed tips cleared.')),
+    );
+  }
 
   void _toggleCompleted(String id) {
     setState(() {
@@ -62,10 +84,22 @@ class _DailyTipsScreenState extends State<DailyTipsScreen> {
         : kDailyTips.where((tip) => tip.category == _selectedFilter).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Daily Eco Tips')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
+      appBar: AppBar(
+        title: const Text('Daily Eco Tips'),
+        actions: [
+          if (doneCount > 0)
+            TextButton.icon(
+              onPressed: _resetAll,
+              icon: const Icon(Icons.replay_rounded, size: 18),
+              label: const Text('Reset'),
+            ),
+        ],
+      ),
+      body: ResponsiveContainer(
+        maxWidth: 820,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
           // Tip of the Day Banner
           Container(
             padding: const EdgeInsets.all(20),
@@ -276,7 +310,8 @@ class _DailyTipsScreenState extends State<DailyTipsScreen> {
               ),
             );
           }),
-        ],
+          ],
+        ),
       ),
     );
   }
