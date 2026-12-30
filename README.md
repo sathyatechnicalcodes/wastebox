@@ -28,8 +28,8 @@ Clean, simple full-stack smart waste tracking and recycling application built wi
 - **Report Waste Screen**: Icon-labeled waste-type chips, fill-level slider, optional pickup request toggle, and local persistence.
 - **Segregation Guide**: Quick visual reference for sorting Organic, Plastic, Paper, and E-Waste.
 
-### Node.js + Express Backend (`backend/`)
-- REST API backed by a local JSON file (`backend/data/db.json`) so no external database setup is needed.
+### Node.js + Express + MongoDB Backend (`backend/`)
+- REST API powered by **Mongoose / MongoDB** with explicit collections for **`users`**, **`waste_items`**, **`quiz_questions`**, and **`quiz_results`** (plus automatic fallback to `backend/data/db.json` when `MONGODB_URI` is not set).
 - Built-in **Auth** (`/api/auth/register`, `/api/auth/login`, `/api/auth/me` with salted `scryptSync` password hashing), **Waste Categories** (`/api/categories`), searchable **Waste Items** (`/api/items`), **Quizzes & Score Grading** (`/api/quizzes`, `/api/quizzes/submit`, `/api/quizzes/results`), plus **Smart Bins**, **Pickups**, **Stats**, and **Health**.
 
 ### React.js + Vite Web Admin (`web-admin/`)
@@ -50,9 +50,9 @@ wastebox/
 │       ├── services/ # Local persistence service (shared_preferences)
 │       ├── theme/    # Green & white Material 3 AppTheme
 │       └── widgets/  # WasteBoxLogo, WasteIconBadge, ActivityProgressTile, EcoBadgeCard, StatCard, BinCard
-├── backend/          # Node.js + Express REST API
-│   ├── data/         # JSON seed & persistent data store (db.json)
-│   └── src/          # Server, config, store helper, and route handlers
+├── backend/          # Node.js + Express + MongoDB REST API
+│   ├── data/         # Local JSON fallback seed store (db.json)
+│   └── src/          # Server, config, db/ (Mongoose + seed), models/, and routes/
 ├── web-admin/        # React.js + Vite web admin dashboard
 │   └── src/          # App, API wrapper, styles, and dashboard components
 ├── assets/           # Screenshots and UI design previews
@@ -75,6 +75,8 @@ Make sure these tools are installed and available on your `PATH`:
 ```powershell
 cd backend
 npm install
+copy .env.example .env   # optional: set MONGODB_URI for MongoDB
+npm run seed             # optional: create & seed MongoDB collections
 npm run dev
 ```
 

@@ -1,16 +1,29 @@
 # WasteBox Backend (Node.js + Express)
 
-Simple REST API for **WasteBox** covering user registration & login, waste categories, searchable waste items, quizzes & score history, smart bins, and pickup requests. Backed by a local JSON file (`data/db.json`) so no external database setup is required.
+Simple REST API for **WasteBox** covering user registration & login, waste categories, searchable waste items, quizzes & score history, smart bins, and pickup requests. Supports **MongoDB (Mongoose)** with automatic fallback to a local JSON file (`data/db.json`) when `MONGODB_URI` is not set.
+
+## MongoDB Collections
+
+When `MONGODB_URI` is configured in `backend/.env`, Mongoose connects and creates/seeds these collections:
+
+| Collection | Model File | Description |
+|---|---|---|
+| `users` | `src/models/user.model.js` | Registered users (`name`, unique `email`, salted `passwordHash`) |
+| `waste_items` | `src/models/waste_item.model.js` | Waste items across `wet`, `dry`, and `hazardous` categories |
+| `quiz_questions` | `src/models/quiz_question.model.js` | Multiple-choice waste-category quiz questions |
+| `quiz_results` | `src/models/quiz_result.model.js` | Saved quiz scores, wrong counts, percentages & timestamps |
 
 ## Run
 
 ```powershell
 cd backend
 npm install
+copy .env.example .env   # set MONGODB_URI to your local or Atlas MongoDB URL
+npm run seed             # optional: explicitly create & seed collections
 npm run dev
 ```
 
-Default URL: `http://localhost:5000`
+Default URL: `http://localhost:5000` (`GET /api/health` shows `"database": "mongodb"` or `"json"`).
 
 ## API Endpoints
 

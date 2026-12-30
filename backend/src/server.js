@@ -1,6 +1,9 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { port, corsOrigin } = require('./config');
+const { connectMongo, isMongoConnected } = require('./db/mongoose');
+const { seedMongoCollections } = require('./db/seed');
 const authRouter = require('./routes/auth.routes');
 const binsRouter = require('./routes/bins.routes');
 const categoriesRouter = require('./routes/categories.routes');
@@ -18,6 +21,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     service: 'wastebox-backend',
+    database: isMongoConnected() ? 'mongodb' : 'json',
     timestamp: new Date().toISOString(),
   });
 });
@@ -39,6 +43,19 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(port, () => {
-  console.log(`WasteBox API running at http://localhost:${port}`);
+async function startServer() {
+  const mongoOk = await connectMongo();
+  if (mongoOk) {
+    await seedMongoCollections();
+  }
+  app.listen(port, () => {
+    console.log(
+      `WasteBox API running at http://localhost:${port} (db: ${mongoOk ? 'mongodb' : 'json'})`
+    );
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start WasteBox API:', err);
+  process.exit(1);
 });
