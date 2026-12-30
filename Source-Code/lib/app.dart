@@ -60,8 +60,11 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       _service.loadCompletedTipIds(),
       _service.loadExploredCategories(),
       _service.loadGuideViewed(),
+      _service.loadUserSession(),
     ]);
     if (!mounted) return;
+
+    final session = results[6] as Map<String, String>?;
     setState(() {
       _bins = results[0] as List<WasteBin>;
       _pickups = results[1] as List<PickupRequest>;
@@ -69,6 +72,14 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       _completedTipIds = results[3] as Set<String>;
       _exploredCategories = results[4] as Set<String>;
       _guideViewed = results[5] as bool;
+      if (session != null) {
+        _userId = session['userId'];
+        _userName =
+            session['name']!.isEmpty ? _userName : session['name'];
+        _userEmail = session['email'];
+        final token = session['token'] ?? '';
+        if (token.isNotEmpty) _api.setAuthToken(token);
+      }
     });
 
     await _syncFromBackend();
@@ -115,6 +126,103 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
     }
   }
 
+  Future<String?> _handleLogin(String email, String password) async {
+    try {
+      final auth = await _api.login(email: email, password: password);
+      if (auth == null) {
+        return 'Unable to sign in. Please try again.';
+      }
+      await _service.saveUserSession(
+        userId: auth.userId,
+        name: auth.name,
+        email: auth.email,
+        token: auth.token,
+      );
+      if (!mounted) return null;
+      setState(() {
+        _userId = auth.userId;
+        _userName = auth.name.isEmpty ? null : auth.name;
+        _userEmail = auth.email;
+        _stage = _AppStage.home;
+      });
+      await _syncFromBackend();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      // Backend unreachable or unsupported on Web without `http` package: demo login fallback
+      await _service.saveUserSession(userId: '', name: '', email: email);
+      if (!mounted) return null;
+      setState(() {
+        _userEmail = email;
+        _stage = _AppStage.home;
+      });
+      return null;
+    }
+  }
+
+  Future<String?> _handleRegister(
+    String name,
+    String email,
+    String password,
+    String confirmPassword,
+  ) async {
+    try {
+      final auth = await _api.register(
+        name: name,
+        email: email,
+        password: password,
+        confirmPassword: confirmPassword,
+      );
+      if (auth == null) {
+        return 'Unable to create account. Please try again.';
+      }
+      await _service.saveUserSession(
+        userId: auth.userId,
+        name: auth.name,
+        email: auth.email,
+        token: auth.token,
+      );
+      if (!mounted) return null;
+      setState(() {
+        _userId = auth.userId;
+        _userName = auth.name;
+        _userEmail = auth.email;
+        _stage = _AppStage.home;
+      });
+      await _syncFromBackend();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      // Offline / browser fallback
+      await _service.saveUserSession(userId: '', name: name, email: email);
+      if (!mounted) return null;
+      setState(() {
+        _userName = name;
+        _userEmail = email;
+        _stage = _AppStage.home;
+      });
+      return null;
+    }
+  }
+
+  Future<void> _recordQuizResult(int score, int total) async {
+    final entry = QuizResult(
+      score: score,
+      total: total,
+      completedAt: DateTime.now(),
+    );
+    setState(() {
+      _quizResults = [entry, ..._quizResults];
+    });
+    await _service.saveQuizResults(_quizResults);
+  }
+
+  Future<void> _submitQuizAnswers(List<Map<String, String>> answers) async {
+    await _api.submitQuizAnswers(answers: answers, userId: _userId);
+  }
+
   Future<void> _toggleTip(String tipId) async {
     setState(() {
       final next = Set<String>.from(_completedTipIds);
@@ -128,24 +236,17 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
     await _service.saveCompletedTipIds(_completedTipIds);
   }
 
+  Future<void> _resetTips() async {
+    setState(() => _completedTipIds = <String>{});
+    await _service.saveCompletedTipIds(_completedTipIds);
+  }
+
   Future<void> _markCategoryExplored(String categoryName) async {
     if (_exploredCategories.contains(categoryName)) return;
     setState(() {
       _exploredCategories = {..._exploredCategories, categoryName};
     });
     await _service.saveExploredCategories(_exploredCategories);
-  }
-
-  Future<void> _recordQuizResult(int score, int total) async {
-    final entry = QuizResult(
-      score: score,
-      total: total,
-      completedAt: DateTime.now(),
-    );
-    setState(() {
-      _quizResults = [entry, ..._quizResults];
-    });
-    await _service.saveQuizResults(_quizResults);
   }
 
   Future<void> _markBinEmpty(String id) async {
@@ -224,13 +325,16 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
         builder: (_) => DailyTipsScreen(
           completedTipIds: _completedTipIds,
           onToggleTip: _toggleTip,
+          onResetTips: _resetTips,
         ),
       ),
     );
   }
 
-  void _logout() {
-    _api.setAuthToken(null);
+  Future<void> _logout() async {
+    await _api.logout();
+    await _service.clearUserSession();
+    if (!mounted) return;
     setState(() {
       _userId = null;
       _userName = null;
@@ -271,7 +375,10 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
             onOpenBins: () => _openBinsPage(shellContext),
             onCategoryExplored: _markCategoryExplored,
           ),
-          QuizScreen(onQuizCompleted: _recordQuizResult),
+          QuizScreen(
+            onQuizCompleted: _recordQuizResult,
+            onQuizAnswersSubmitted: _submitQuizAnswers,
+          ),
           ProfileScreen(
             totalBins: _bins.length,
             totalPickups: _pickups.length,
@@ -333,7 +440,9 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       case _AppStage.splash:
         return SplashScreen(
           key: const ValueKey('splash-screen'),
-          onGetStarted: () => setState(() => _stage = _AppStage.login),
+          onGetStarted: () => setState(
+            () => _stage = _userEmail != null ? _AppStage.home : _AppStage.login,
+          ),
         );
       case _AppStage.login:
         return LoginScreen(
@@ -342,6 +451,7 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
             _userEmail = email;
             _stage = _AppStage.home;
           }),
+          onLoginRequest: _handleLogin,
           onSignUpTap: () => setState(() => _stage = _AppStage.signUp),
         );
       case _AppStage.signUp:
@@ -352,6 +462,7 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
             _userEmail = email;
             _stage = _AppStage.home;
           }),
+          onRegisterRequest: _handleRegister,
           onBackToLogin: () => setState(() => _stage = _AppStage.login),
         );
       case _AppStage.home:
