@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/daily_tips.dart';
+import '../data/waste_items.dart';
 import '../models/waste_bin.dart';
 import '../theme/app_theme.dart';
 import '../widgets/stat_card.dart';
@@ -18,6 +19,9 @@ class DashboardScreen extends StatefulWidget {
     this.onQuizTap,
     this.onOpenTips,
     this.onCategoryExplored,
+    this.items,
+    this.databaseLabel,
+    this.onRefreshData,
     this.userName,
     this.userEmail,
   });
@@ -29,6 +33,9 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback? onQuizTap;
   final VoidCallback? onOpenTips;
   final ValueChanged<String>? onCategoryExplored;
+  final List<WasteItemInfo>? items;
+  final String? databaseLabel;
+  final VoidCallback? onRefreshData;
   final String? userName;
   final String? userEmail;
 
@@ -178,6 +185,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
               ),
+              if (widget.onRefreshData != null)
+                IconButton(
+                  onPressed: widget.onRefreshData,
+                  tooltip: 'Sync with backend',
+                  icon: const Icon(
+                    Icons.sync_rounded,
+                    color: AppTheme.primaryGreen,
+                  ),
+                ),
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
@@ -193,7 +209,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          if (widget.databaseLabel != null) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppTheme.softMint,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: AppTheme.borderGreen),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.storage_rounded,
+                      size: 14,
+                      color: AppTheme.primaryGreen,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      widget.databaseLabel!,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.primaryGreen,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
 
           // Status Message Banner
           Container(
@@ -350,6 +400,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                           ? 'Clean, moisture-free waste suitable for recycling or recovery.'
                                           : 'Toxic, chemical, or electrical waste needing special disposal.',
                                   accentColor: category.$4,
+                                  itemsOverride: widget.items,
                                 ),
                               ),
                             );

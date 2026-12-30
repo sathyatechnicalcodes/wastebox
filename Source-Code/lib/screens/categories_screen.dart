@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/waste_items.dart';
 import '../theme/app_theme.dart';
 import '../widgets/waste_icon_badge.dart';
 import 'category_detail_screen.dart';
@@ -10,11 +11,13 @@ class CategoriesScreen extends StatelessWidget {
     required this.onOpenGuide,
     required this.onOpenBins,
     this.onCategoryExplored,
+    this.items,
   });
 
   final VoidCallback onOpenGuide;
   final VoidCallback onOpenBins;
   final ValueChanged<String>? onCategoryExplored;
+  final List<WasteItemInfo>? items;
 
   static const _mainCategories = [
     (
@@ -58,6 +61,7 @@ class CategoriesScreen extends StatelessWidget {
           binLabel: category.binLabel,
           description: category.description,
           accentColor: category.color,
+          itemsOverride: items,
         ),
       ),
     );

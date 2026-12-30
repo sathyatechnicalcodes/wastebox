@@ -12,11 +12,13 @@ class SearchScreen extends StatefulWidget {
     required this.bins,
     required this.onOpenBins,
     required this.onOpenCategories,
+    this.items,
   });
 
   final List<WasteBin> bins;
   final VoidCallback onOpenBins;
   final VoidCallback onOpenCategories;
+  final List<WasteItemInfo>? items;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -46,9 +48,10 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final normalized = _query.trim().toLowerCase();
 
+    final sourceItems = widget.items ?? kWasteItemsCatalog;
     final matchingItems = normalized.isEmpty
-        ? kWasteItemsCatalog
-        : kWasteItemsCatalog.where((item) => item.matches(normalized)).toList();
+        ? sourceItems
+        : sourceItems.where((item) => item.matches(normalized)).toList();
 
     final matchingBins = normalized.isEmpty
         ? widget.bins

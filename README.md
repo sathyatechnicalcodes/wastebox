@@ -47,7 +47,7 @@ wastebox/
 │       ├── data/     # Waste items, daily tips & eco badges (waste_items.dart, daily_tips.dart, badges.dart)
 │       ├── models/   # WasteBin, PickupRequest & QuizResult models
 │       ├── screens/  # Splash, Login, SignUp, Dashboard, Search, Categories, CategoryDetail, ItemDetail, Quiz, DailyTips, Profile, Bins, Report, Guide
-│       ├── services/ # Local persistence service (shared_preferences)
+│       ├── services/ # HTTP/HTTPS API client & local persistence (wastebox_api_client.dart, wastebox_service.dart)
 │       ├── theme/    # Green & white Material 3 AppTheme
 │       └── widgets/  # WasteBoxLogo, WasteIconBadge, ActivityProgressTile, EcoBadgeCard, StatCard, BinCard
 ├── backend/          # Node.js + Express + MongoDB REST API
@@ -106,7 +106,15 @@ flutter run -d chrome --web-port=8080
 
 For Android devices/emulators, run `flutter run` inside `Source-Code/`.
 
-> **Note:** The Flutter app currently stores bins and pickup requests locally via `shared_preferences` so it works offline out of the box without adding extra packages. REST endpoint constants matching `backend/` are defined in `Source-Code/lib/core/api_config.dart`; run `flutter pub add http` when you are ready to connect live HTTP sync.
+> **Backend Sync (HTTP / HTTPS):** The Flutter app now includes a zero-dependency API client (`Source-Code/lib/services/wastebox_api_client.dart`) using `dart:io` on Android/desktop with automatic offline fallback via `shared_preferences` (and graceful stub on Web — run `flutter pub add http` if you want live browser HTTP calls). Pass your HTTPS or local backend URL at runtime:
+>
+> ```powershell
+> # Android emulator -> local Node.js backend
+> flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000/api
+>
+> # Production / deployed HTTPS backend
+> flutter run --dart-define=API_BASE_URL=https://your-api.example.com/api
+> ```
 
 ## Backend API Endpoints
 

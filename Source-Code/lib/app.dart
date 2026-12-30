@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'data/waste_items.dart';
 import 'models/quiz_result.dart';
 import 'models/waste_bin.dart';
 import 'screens/bins_screen.dart';
@@ -14,6 +15,7 @@ import 'screens/report_screen.dart';
 import 'screens/search_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/splash_screen.dart';
+import 'services/wastebox_api_client.dart';
 import 'services/wastebox_service.dart';
 import 'theme/app_theme.dart';
 
@@ -28,13 +30,17 @@ class WasteBoxApp extends StatefulWidget {
 
 class _WasteBoxAppState extends State<WasteBoxApp> {
   final _service = WasteBoxService();
+  final _api = WasteBoxApiClient();
 
   _AppStage _stage = _AppStage.splash;
   int _selectedIndex = 0;
+  String? _userId;
   String? _userName;
   String? _userEmail;
+  String _databaseLabel = 'Offline cache';
   List<WasteBin> _bins = WasteBoxService.seedBins();
   List<PickupRequest> _pickups = WasteBoxService.seedPickups();
+  List<WasteItemInfo> _wasteItems = kWasteItemsCatalog;
   List<QuizResult> _quizResults = [];
   Set<String> _completedTipIds = {};
   Set<String> _exploredCategories = {};
@@ -64,6 +70,49 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       _exploredCategories = results[4] as Set<String>;
       _guideViewed = results[5] as bool;
     });
+
+    await _syncFromBackend();
+  }
+
+  Future<void> _syncFromBackend() async {
+    final dbType = await _api.checkHealth();
+    if (dbType == null) {
+      if (mounted) {
+        setState(() => _databaseLabel = 'Offline cache');
+      }
+      return;
+    }
+
+    final remote = await Future.wait([
+      _api.fetchBins(),
+      _api.fetchPickups(),
+      _api.fetchWasteItems(),
+      _api.fetchQuizResults(userId: _userId),
+    ]);
+    if (!mounted) return;
+
+    final remoteBins = remote[0] as List<WasteBin>?;
+    final remotePickups = remote[1] as List<PickupRequest>?;
+    final remoteItems = remote[2] as List<WasteItemInfo>?;
+    final remoteQuizResults = remote[3] as List<QuizResult>?;
+
+    setState(() {
+      _databaseLabel = 'Live DB • ${dbType.toUpperCase()}';
+      if (remoteBins != null) _bins = remoteBins;
+      if (remotePickups != null) _pickups = remotePickups;
+      if (remoteItems != null && remoteItems.isNotEmpty) {
+        _wasteItems = remoteItems;
+      }
+      if (remoteQuizResults != null && remoteQuizResults.isNotEmpty) {
+        _quizResults = remoteQuizResults;
+      }
+    });
+
+    if (remoteBins != null) await _service.saveBins(remoteBins);
+    if (remotePickups != null) await _service.savePickups(remotePickups);
+    if (remoteQuizResults != null && remoteQuizResults.isNotEmpty) {
+      await _service.saveQuizResults(remoteQuizResults);
+    }
   }
 
   Future<void> _toggleTip(String tipId) async {
@@ -110,6 +159,7 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
           .toList();
     });
     await _service.saveBins(_bins);
+    await _api.markBinEmpty(id);
   }
 
   Future<void> _addReport(WasteBin bin, PickupRequest? pickup) async {
@@ -120,8 +170,10 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       }
     });
     await _service.saveBins(_bins);
+    await _api.createBin(bin);
     if (pickup != null) {
       await _service.savePickups(_pickups);
+      await _api.createPickup(pickup);
     }
   }
 
@@ -178,7 +230,9 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
   }
 
   void _logout() {
+    _api.setAuthToken(null);
     setState(() {
+      _userId = null;
       _userName = null;
       _userEmail = null;
       _selectedIndex = 0;
@@ -194,6 +248,9 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
           DashboardScreen(
             bins: _bins,
             pickups: _pickups,
+            items: _wasteItems,
+            databaseLabel: _databaseLabel,
+            onRefreshData: _syncFromBackend,
             userName: _userName,
             userEmail: _userEmail,
             onReportTap: () => _openReportPage(shellContext),
@@ -204,10 +261,12 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
           ),
           SearchScreen(
             bins: _bins,
+            items: _wasteItems,
             onOpenBins: () => _openBinsPage(shellContext),
             onOpenCategories: () => setState(() => _selectedIndex = 2),
           ),
           CategoriesScreen(
+            items: _wasteItems,
             onOpenGuide: () => _openGuidePage(shellContext),
             onOpenBins: () => _openBinsPage(shellContext),
             onCategoryExplored: _markCategoryExplored,

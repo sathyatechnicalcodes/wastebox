@@ -6,22 +6,26 @@ import '../widgets/waste_icon_badge.dart';
 import 'item_detail_screen.dart';
 
 class CategoryDetailScreen extends StatelessWidget {
+  final String categoryName;
+  final String binLabel;
+  final String description;
+  final Color accentColor;
+  final List<WasteItemInfo>? itemsOverride;
+
   const CategoryDetailScreen({
     super.key,
     required this.categoryName,
     required this.binLabel,
     required this.description,
     required this.accentColor,
+    this.itemsOverride,
   });
-
-  final String categoryName;
-  final String binLabel;
-  final String description;
-  final Color accentColor;
 
   @override
   Widget build(BuildContext context) {
-    final items = wasteItemsForCategory(categoryName);
+    final source = itemsOverride ?? kWasteItemsCatalog;
+    final items =
+        source.where((item) => item.mainCategory == categoryName).toList();
 
     return Scaffold(
       appBar: AppBar(title: Text(categoryName)),

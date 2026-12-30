@@ -1,11 +1,16 @@
-/// API endpoints matching the Node.js Express backend in `../backend`.
+/// API endpoints matching the Node.js + Express (+ MongoDB) backend in `../backend`.
 ///
-/// The current Flutter app persists data locally with `shared_preferences` so
-/// it runs offline on Android and Web without extra packages. To connect live
-/// HTTP calls, run `flutter pub add http` in `Source-Code/` and wire these URLs
-/// inside `WasteBoxService`.
+/// Override the URL at build/run time using:
+/// `flutter run --dart-define=API_BASE_URL=https://your-api.example.com/api`
+///
+/// For Android emulator pointing to a local machine backend, use:
+/// `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000/api`
 abstract final class ApiConfig {
-  static const String baseUrl = 'http://localhost:5000/api';
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://localhost:5000/api',
+  );
+
   static const String androidEmulatorBaseUrl = 'http://10.0.2.2:5000/api';
 
   // System & Dashboard
