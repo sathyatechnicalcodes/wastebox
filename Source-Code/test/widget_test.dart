@@ -170,6 +170,12 @@ void main() {
     expect(find.text('Daily Eco Tips Done'), findsOneWidget);
     expect(find.text('Categories Explored'), findsOneWidget);
     expect(find.text('3 / 3 (100%)'), findsOneWidget);
+    await tester.ensureVisible(find.text('Eco Badges'));
+    expect(find.text('Eco Badges'), findsOneWidget);
+    expect(find.text('3 / 5 earned'), findsOneWidget);
+    expect(find.text('First Quiz'), findsOneWidget);
+    expect(find.text('Quiz Master'), findsOneWidget);
+    expect(find.text('Category Explorer'), findsOneWidget);
     await tester.ensureVisible(find.text('Quiz #1 • 5 / 6'));
     expect(find.text('Quiz #1 • 5 / 6'), findsOneWidget);
 

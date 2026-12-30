@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/badges.dart';
 import '../data/daily_tips.dart';
 import '../models/quiz_result.dart';
 import '../theme/app_theme.dart';
 import '../widgets/activity_progress_tile.dart';
+import '../widgets/eco_badge_card.dart';
 import '../widgets/waste_icon_badge.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -14,6 +16,7 @@ class ProfileScreen extends StatelessWidget {
     required this.quizResults,
     required this.completedTipsCount,
     required this.exploredCategoriesCount,
+    required this.guideViewed,
     required this.onOpenQuiz,
     required this.onOpenGuide,
     required this.onOpenTips,
@@ -28,6 +31,7 @@ class ProfileScreen extends StatelessWidget {
   final List<QuizResult> quizResults;
   final int completedTipsCount;
   final int exploredCategoriesCount;
+  final bool guideViewed;
   final VoidCallback onOpenQuiz;
   final VoidCallback onOpenGuide;
   final VoidCallback onOpenTips;
@@ -74,6 +78,14 @@ class ProfileScreen extends StatelessWidget {
     final overallProgress =
         (quizGoalProgress + tipsProgress + categoriesProgress) / 3;
     final overallPercent = (overallProgress * 100).round();
+
+    final badges = evaluateEcoBadges(
+      quizResults: quizResults,
+      exploredCategoriesCount: exploredCategoriesCount,
+      completedTipsCount: completedTipsCount,
+      guideViewed: guideViewed,
+    );
+    final earnedBadgesCount = badges.where((b) => b.unlocked).length;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
@@ -381,6 +393,47 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
+
+          // Eco Badges Section
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Eco Badges',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.darkText,
+                    ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppTheme.softMint,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: AppTheme.borderGreen),
+                ),
+                child: Text(
+                  '$earnedBadgesCount / ${badges.length} earned',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.primaryGreen,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ...badges.map(
+            (badge) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: EcoBadgeCard(badge: badge),
+            ),
+          ),
+          const SizedBox(height: 10),
 
           // Quiz Scores History
           Row(

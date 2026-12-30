@@ -11,6 +11,7 @@ class WasteBoxService {
   static const _quizResultsKey = 'wastebox_quiz_results_v1';
   static const _completedTipsKey = 'wastebox_completed_tips_v1';
   static const _exploredCategoriesKey = 'wastebox_explored_categories_v1';
+  static const _guideViewedKey = 'wastebox_guide_viewed_v1';
 
   static List<WasteBin> seedBins() => [
         WasteBin(
@@ -179,6 +180,24 @@ class WasteBoxService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(_exploredCategoriesKey, categories.toList());
+    } catch (_) {
+      // Ignore storage write errors in restricted environments.
+    }
+  }
+
+  Future<bool> loadGuideViewed() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_guideViewedKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> saveGuideViewed(bool viewed) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_guideViewedKey, viewed);
     } catch (_) {
       // Ignore storage write errors in restricted environments.
     }

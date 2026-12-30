@@ -38,6 +38,7 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
   List<QuizResult> _quizResults = [];
   Set<String> _completedTipIds = {};
   Set<String> _exploredCategories = {};
+  bool _guideViewed = false;
 
   @override
   void initState() {
@@ -52,6 +53,7 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       _service.loadQuizResults(),
       _service.loadCompletedTipIds(),
       _service.loadExploredCategories(),
+      _service.loadGuideViewed(),
     ]);
     if (!mounted) return;
     setState(() {
@@ -60,6 +62,7 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       _quizResults = results[2] as List<QuizResult>;
       _completedTipIds = results[3] as Set<String>;
       _exploredCategories = results[4] as Set<String>;
+      _guideViewed = results[5] as bool;
     });
   }
 
@@ -154,6 +157,10 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
   }
 
   void _openGuidePage(BuildContext context) {
+    if (!_guideViewed) {
+      setState(() => _guideViewed = true);
+      _service.saveGuideViewed(true);
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const GuideScreen()),
     );
@@ -212,6 +219,7 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
             quizResults: _quizResults,
             completedTipsCount: _completedTipIds.length,
             exploredCategoriesCount: _exploredCategories.length,
+            guideViewed: _guideViewed,
             userName: _userName,
             userEmail: _userEmail,
             onOpenQuiz: () => setState(() => _selectedIndex = 3),
