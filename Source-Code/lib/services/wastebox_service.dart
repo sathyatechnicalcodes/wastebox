@@ -2,11 +2,13 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/quiz_result.dart';
 import '../models/waste_bin.dart';
 
 class WasteBoxService {
   static const _binsKey = 'wastebox_bins_v1';
   static const _pickupsKey = 'wastebox_pickups_v1';
+  static const _quizResultsKey = 'wastebox_quiz_results_v1';
 
   static List<WasteBin> seedBins() => [
         WasteBin(
@@ -113,6 +115,32 @@ class WasteBoxService {
       final prefs = await SharedPreferences.getInstance();
       final encoded = jsonEncode(pickups.map((p) => p.toJson()).toList());
       await prefs.setString(_pickupsKey, encoded);
+    } catch (_) {
+      // Ignore storage write errors in restricted environments.
+    }
+  }
+
+  Future<List<QuizResult>> loadQuizResults() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_quizResultsKey);
+      if (raw == null || raw.isEmpty) {
+        return [];
+      }
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .map((item) => QuizResult.fromJson(item as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveQuizResults(List<QuizResult> results) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = jsonEncode(results.map((r) => r.toJson()).toList());
+      await prefs.setString(_quizResultsKey, encoded);
     } catch (_) {
       // Ignore storage write errors in restricted environments.
     }

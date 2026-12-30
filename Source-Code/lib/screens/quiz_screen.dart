@@ -5,7 +5,12 @@ import '../theme/app_theme.dart';
 import '../widgets/waste_icon_badge.dart';
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key});
+  const QuizScreen({
+    super.key,
+    this.onQuizCompleted,
+  });
+
+  final void Function(int score, int total)? onQuizCompleted;
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -51,6 +56,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   void _nextQuestion() {
     if (_currentIndex + 1 >= _questions.length) {
+      widget.onQuizCompleted?.call(_score, _questions.length);
       setState(() => _finished = true);
     } else {
       setState(() {

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'models/quiz_result.dart';
 import 'models/waste_bin.dart';
 import 'screens/bins_screen.dart';
 import 'screens/categories_screen.dart';
@@ -34,6 +35,7 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
   String? _userEmail;
   List<WasteBin> _bins = WasteBoxService.seedBins();
   List<PickupRequest> _pickups = WasteBoxService.seedPickups();
+  List<QuizResult> _quizResults = [];
 
   @override
   void initState() {
@@ -45,12 +47,26 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
     final results = await Future.wait([
       _service.loadBins(),
       _service.loadPickups(),
+      _service.loadQuizResults(),
     ]);
     if (!mounted) return;
     setState(() {
       _bins = results[0] as List<WasteBin>;
       _pickups = results[1] as List<PickupRequest>;
+      _quizResults = results[2] as List<QuizResult>;
     });
+  }
+
+  Future<void> _recordQuizResult(int score, int total) async {
+    final entry = QuizResult(
+      score: score,
+      total: total,
+      completedAt: DateTime.now(),
+    );
+    setState(() {
+      _quizResults = [entry, ..._quizResults];
+    });
+    await _service.saveQuizResults(_quizResults);
   }
 
   Future<void> _markBinEmpty(String id) async {
@@ -154,12 +170,14 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
             onOpenGuide: () => _openGuidePage(shellContext),
             onOpenBins: () => _openBinsPage(shellContext),
           ),
-          const QuizScreen(),
+          QuizScreen(onQuizCompleted: _recordQuizResult),
           ProfileScreen(
             totalBins: _bins.length,
             totalPickups: _pickups.length,
+            quizResults: _quizResults,
             userName: _userName,
             userEmail: _userEmail,
+            onOpenQuiz: () => setState(() => _selectedIndex = 3),
             onOpenGuide: () => _openGuidePage(shellContext),
             onOpenTips: () => _openTipsPage(shellContext),
             onOpenReport: () => _openReportPage(shellContext),

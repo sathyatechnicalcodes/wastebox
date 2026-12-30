@@ -159,8 +159,14 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Sathya'), findsOneWidget);
+    expect(find.text('sathya@wastebox.app'), findsOneWidget);
+    expect(find.text('Completed Quizzes'), findsOneWidget);
+    expect(find.text('Best Score'), findsOneWidget);
+    expect(find.text('Average Score'), findsOneWidget);
+    expect(find.text('Quiz #1 • 5 / 6'), findsOneWidget);
 
     // Open Daily Eco Tips page from Profile
+    await tester.ensureVisible(find.text('Daily Eco Tips'));
     await tester.tap(find.text('Daily Eco Tips'));
     await tester.pumpAndSettle();
     expect(find.text('TIP OF THE DAY'), findsOneWidget);

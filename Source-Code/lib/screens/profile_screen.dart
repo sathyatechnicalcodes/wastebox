@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/quiz_result.dart';
 import '../theme/app_theme.dart';
 import '../widgets/waste_icon_badge.dart';
 
@@ -8,6 +9,8 @@ class ProfileScreen extends StatelessWidget {
     super.key,
     required this.totalBins,
     required this.totalPickups,
+    required this.quizResults,
+    required this.onOpenQuiz,
     required this.onOpenGuide,
     required this.onOpenTips,
     required this.onOpenReport,
@@ -18,12 +21,22 @@ class ProfileScreen extends StatelessWidget {
 
   final int totalBins;
   final int totalPickups;
+  final List<QuizResult> quizResults;
+  final VoidCallback onOpenQuiz;
   final VoidCallback onOpenGuide;
   final VoidCallback onOpenTips;
   final VoidCallback onOpenReport;
   final VoidCallback onLogout;
   final String? userName;
   final String? userEmail;
+
+  String _formatDate(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+    return '$day/$month/${date.year} • $hour:$minute';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,18 +47,41 @@ class ProfileScreen extends StatelessWidget {
         ? userEmail!.trim()
         : 'eco@wastebox.app';
 
+    final completedCount = quizResults.length;
+    final bestScore = quizResults.isEmpty
+        ? null
+        : quizResults.reduce((a, b) => a.percentage >= b.percentage ? a : b);
+    final avgPercent = quizResults.isEmpty
+        ? 0
+        : (quizResults.fold<int>(0, (sum, r) => sum + r.percentage) /
+                quizResults.length)
+            .round();
+
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          // User Name & Email Card
           Card(
-            color: AppTheme.softMint,
+            color: AppTheme.primaryGreen,
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
-                  const WasteBoxLogo(size: 56),
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: const Icon(
+                      Icons.person_rounded,
+                      color: AppTheme.primaryGreen,
+                      size: 32,
+                    ),
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -56,13 +92,29 @@ class ProfileScreen extends StatelessWidget {
                           style:
                               Theme.of(context).textTheme.titleLarge?.copyWith(
                                     fontWeight: FontWeight.w800,
-                                    color: AppTheme.darkText,
+                                    color: Colors.white,
                                   ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          displayEmail,
-                          style: const TextStyle(color: AppTheme.mutedText),
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.email_outlined,
+                              color: Colors.white70,
+                              size: 14,
+                            ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                displayEmail,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -72,32 +124,265 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+
+          // Quiz Progress Stats
+          Text(
+            'Quiz Progress',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.darkText,
+                ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Card(
+                  color: AppTheme.softMint,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 10,
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.fact_check_outlined,
+                          color: AppTheme.primaryGreen,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '$completedCount',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.darkText,
+                              ),
+                        ),
+                        const Text(
+                          'Completed Quizzes',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppTheme.mutedText,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Card(
+                  color: AppTheme.softMint,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 10,
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.emoji_events_outlined,
+                          color: AppTheme.primaryGreen,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          bestScore == null
+                              ? '-'
+                              : '${bestScore.score}/${bestScore.total}',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.primaryGreen,
+                              ),
+                        ),
+                        const Text(
+                          'Best Score',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppTheme.mutedText,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Card(
+                  color: AppTheme.softMint,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 10,
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.percent_rounded,
+                          color: AppTheme.primaryGreen,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          completedCount == 0 ? '-' : '$avgPercent%',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.darkText,
+                              ),
+                        ),
+                        const Text(
+                          'Average Score',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppTheme.mutedText,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+
+          // Quiz Scores History
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Quiz Scores',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.darkText,
+                    ),
+              ),
+              TextButton(
+                onPressed: onOpenQuiz,
+                child: const Text('Take quiz'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (quizResults.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  children: [
+                    const WasteIconBadge(
+                      wasteType: 'Wet Waste',
+                      iconOverride: Icons.quiz_outlined,
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'No quizzes completed yet. Finish a quiz to record your score here!',
+                        style: TextStyle(
+                          color: AppTheme.mutedText,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            ...List.generate(quizResults.length, (index) {
+              final result = quizResults[index];
+              return Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                child: ListTile(
+                  leading: const WasteIconBadge(
+                    wasteType: 'Wet Waste',
+                    iconOverride: Icons.emoji_events_outlined,
+                  ),
+                  title: Text(
+                    'Quiz #${quizResults.length - index} • ${result.score} / ${result.total}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.darkText,
+                    ),
+                  ),
+                  subtitle: Text(
+                    '${result.score} correct • ${result.wrong} wrong • ${_formatDate(result.completedAt)}',
+                    style: const TextStyle(
+                      color: AppTheme.mutedText,
+                      fontSize: 12,
+                    ),
+                  ),
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.softMint,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: AppTheme.borderGreen),
+                    ),
+                    child: Text(
+                      '${result.percentage}%',
+                      style: const TextStyle(
+                        color: AppTheme.primaryGreen,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }),
+          const SizedBox(height: 16),
+
+          // Bin Activity Counts
           Row(
             children: [
               Expanded(
                 child: Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
                       children: [
                         const Icon(
                           Icons.delete_outline,
                           color: AppTheme.primaryGreen,
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '$totalBins',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                        const Text(
-                          'Bins Tracked',
-                          style: TextStyle(
-                            color: AppTheme.mutedText,
-                            fontSize: 12,
-                          ),
+                        const SizedBox(width: 10),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$totalBins',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const Text(
+                              'Bins Tracked',
+                              style: TextStyle(
+                                color: AppTheme.mutedText,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -108,27 +393,32 @@ class ProfileScreen extends StatelessWidget {
               Expanded(
                 child: Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
                       children: [
                         const Icon(
                           Icons.local_shipping_outlined,
                           color: AppTheme.primaryGreen,
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '$totalPickups',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                        const Text(
-                          'Pickups',
-                          style: TextStyle(
-                            color: AppTheme.mutedText,
-                            fontSize: 12,
-                          ),
+                        const SizedBox(width: 10),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$totalPickups',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const Text(
+                              'Pickups',
+                              style: TextStyle(
+                                color: AppTheme.mutedText,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -137,7 +427,9 @@ class ProfileScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
+
+          // Quick Menu
           Card(
             child: Column(
               children: [
