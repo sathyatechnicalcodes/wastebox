@@ -16,7 +16,7 @@ class GuideScreen extends StatelessWidget {
     (
       title: 'Dry Waste',
       subtitle: 'Blue Bin • Recyclable',
-      examples: 'Paper, cardboard, clean plastic bottles, jars, aluminum cans.',
+      examples: 'Paper, cardboard, clean plastic bottles, glass jars, aluminum cans.',
       color: Color(0xFF1D6FA5),
     ),
     (

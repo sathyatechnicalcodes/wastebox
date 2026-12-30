@@ -81,6 +81,16 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
+    // Tap Dry Waste to view paper, cardboard, plastic bottles, and glass
+    await tester.tap(find.text('Dry Waste'));
+    await tester.pumpAndSettle();
+    expect(find.text('Paper'), findsOneWidget);
+    expect(find.text('Cardboard'), findsOneWidget);
+    expect(find.text('Plastic Bottles'), findsOneWidget);
+    expect(find.text('Glass'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
     expect(find.text('Eco Quiz'), findsOneWidget);

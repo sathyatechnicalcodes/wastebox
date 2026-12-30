@@ -26,7 +26,7 @@ class CategoriesScreen extends StatelessWidget {
       name: 'Dry Waste',
       binLabel: 'Blue Bin • Recyclable',
       description: 'Clean, moisture-free waste suitable for recycling or recovery.',
-      examples: ['Paper', 'Cardboard', 'Plastic bottles', 'Metal cans'],
+      examples: ['Paper', 'Cardboard', 'Plastic bottles', 'Glass'],
       color: Color(0xFF1D6FA5),
     ),
     (
