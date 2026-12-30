@@ -12,6 +12,7 @@ class WasteBoxService {
   static const _completedTipsKey = 'wastebox_completed_tips_v1';
   static const _exploredCategoriesKey = 'wastebox_explored_categories_v1';
   static const _guideViewedKey = 'wastebox_guide_viewed_v1';
+  static const _sessionKey = 'wastebox_session_v1';
 
   static List<WasteBin> seedBins() => [
         WasteBin(
@@ -198,6 +199,56 @@ class WasteBoxService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_guideViewedKey, viewed);
+    } catch (_) {
+      // Ignore storage write errors in restricted environments.
+    }
+  }
+
+  Future<Map<String, String>?> loadUserSession() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_sessionKey);
+      if (raw == null || raw.isEmpty) return null;
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final email = decoded['email'] as String?;
+      if (email == null || email.isEmpty) return null;
+      return {
+        'userId': decoded['userId'] as String? ?? '',
+        'name': decoded['name'] as String? ?? '',
+        'email': email,
+        'token': decoded['token'] as String? ?? '',
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveUserSession({
+    required String userId,
+    required String name,
+    required String email,
+    String token = '',
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _sessionKey,
+        jsonEncode({
+          'userId': userId,
+          'name': name,
+          'email': email,
+          'token': token,
+        }),
+      );
+    } catch (_) {
+      // Ignore storage write errors in restricted environments.
+    }
+  }
+
+  Future<void> clearUserSession() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_sessionKey);
     } catch (_) {
       // Ignore storage write errors in restricted environments.
     }
