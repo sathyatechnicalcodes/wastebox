@@ -2,15 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/waste_items.dart';
 import '../theme/app_theme.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/waste_icon_badge.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({
     super.key,
     this.onQuizCompleted,
+    this.onQuizAnswersSubmitted,
   });
 
   final void Function(int score, int total)? onQuizCompleted;
+  final void Function(List<Map<String, String>> answers)? onQuizAnswersSubmitted;
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -57,6 +60,15 @@ class _QuizScreenState extends State<QuizScreen> {
   void _nextQuestion() {
     if (_currentIndex + 1 >= _questions.length) {
       widget.onQuizCompleted?.call(_score, _questions.length);
+      if (widget.onQuizAnswersSubmitted != null) {
+        final payload = List.generate(_questions.length, (index) {
+          return {
+            'questionId': 'q-${index + 1}',
+            'selectedCategory': _answers[index] ?? '',
+          };
+        });
+        widget.onQuizAnswersSubmitted!(payload);
+      }
       setState(() => _finished = true);
     } else {
       setState(() {
@@ -81,9 +93,12 @@ class _QuizScreenState extends State<QuizScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Eco Quiz')),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: _finished ? _buildResult(context) : _buildQuestion(context),
+        child: ResponsiveContainer(
+          maxWidth: 700,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: _finished ? _buildResult(context) : _buildQuestion(context),
+          ),
         ),
       ),
     );
