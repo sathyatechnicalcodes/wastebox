@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/waste_items.dart';
 import '../theme/app_theme.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/waste_icon_badge.dart';
 import 'item_detail_screen.dart';
 
@@ -29,9 +30,11 @@ class CategoryDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(categoryName)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: ResponsiveContainer(
+        maxWidth: 820,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -91,6 +94,16 @@ class CategoryDetailScreen extends StatelessWidget {
                 ),
           ),
           const SizedBox(height: 12),
+          if (items.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: Text(
+                  'No items listed under this category yet.',
+                  style: TextStyle(color: AppTheme.mutedText),
+                ),
+              ),
+            ),
           ...items.map(
             (item) => Card(
               margin: const EdgeInsets.only(bottom: 12),
@@ -195,7 +208,8 @@ class CategoryDetailScreen extends StatelessWidget {
               ),
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }
