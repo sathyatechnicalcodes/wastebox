@@ -119,10 +119,42 @@ void main() {
       find.text('Which waste category does this item belong to?'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Wet Waste'));
+
+    // Answer all 6 questions (5 correct, 1 wrong)
+    final picks = [
+      'Wet Waste', // Q1 Vegetable Peels (correct)
+      'Wet Waste', // Q2 Plastic Bottles (wrong - Dry Waste)
+      'Hazardous Waste', // Q3 Batteries (correct)
+      'Wet Waste', // Q4 Leftover Food (correct)
+      'Dry Waste', // Q5 Glass (correct)
+      'Hazardous Waste', // Q6 Expired Medicines (correct)
+    ];
+
+    for (var i = 0; i < picks.length; i++) {
+      final optionFinder = find.text(picks[i]);
+      await tester.ensureVisible(optionFinder);
+      await tester.tap(optionFinder);
+      await tester.pumpAndSettle();
+      final nextLabel = i == picks.length - 1 ? 'See Results' : 'Next Question';
+      final nextFinder = find.text(nextLabel);
+      await tester.ensureVisible(nextFinder);
+      await tester.tap(nextFinder);
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Quiz Score'), findsOneWidget);
+    expect(find.text('5 / 6 (83%)'), findsOneWidget);
+    expect(find.text('Correct Answers'), findsOneWidget);
+    expect(find.text('Wrong Answers'), findsOneWidget);
+    expect(find.text('Answer Review'), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
+
+    // Try Again resets back to question 1
+    await tester.ensureVisible(find.text('Try Again'));
+    await tester.tap(find.text('Try Again'));
     await tester.pumpAndSettle();
-    expect(find.text('Score: 1'), findsOneWidget);
-    expect(find.text('Next Question'), findsOneWidget);
+    expect(find.text('Question 1 of 6'), findsOneWidget);
+    expect(find.text('Score: 0'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();

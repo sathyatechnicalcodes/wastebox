@@ -36,6 +36,7 @@ class _QuizScreenState extends State<QuizScreen> {
   int _currentIndex = 0;
   int _score = 0;
   String? _selectedCategory;
+  final Map<int, String> _answers = {};
   bool _finished = false;
 
   void _selectCategory(String category) {
@@ -43,6 +44,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final isCorrect = category == _questions[_currentIndex].mainCategory;
     setState(() {
       _selectedCategory = category;
+      _answers[_currentIndex] = category;
       if (isCorrect) _score++;
     });
   }
@@ -63,6 +65,7 @@ class _QuizScreenState extends State<QuizScreen> {
       _currentIndex = 0;
       _score = 0;
       _selectedCategory = null;
+      _answers.clear();
       _finished = false;
     });
   }
@@ -278,7 +281,7 @@ class _QuizScreenState extends State<QuizScreen> {
               ),
               label: Text(
                 _currentIndex + 1 >= _questions.length
-                    ? 'See Score'
+                    ? 'See Results'
                     : 'Next Question',
               ),
             ),
@@ -289,49 +292,196 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Widget _buildResult(BuildContext context) {
-    final perfect = _score == _questions.length;
-    final good = _score >= (_questions.length * 0.7).ceil();
+    final total = _questions.length;
+    final wrongCount = total - _score;
+    final percentage = ((_score / total) * 100).round();
+    final errorColor = Theme.of(context).colorScheme.error;
 
-    return Center(
-      child: Card(
-        color: AppTheme.softMint,
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Card(
+            color: AppTheme.softMint,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.emoji_events_rounded,
+                    color: AppTheme.primaryGreen,
+                    size: 52,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Quiz Score',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: AppTheme.mutedText,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '$_score / $total ($percentage%)',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w900,
+                          color: AppTheme.darkText,
+                        ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _score == total
+                        ? 'Perfect! You sorted every waste item correctly.'
+                        : _score >= (total * 0.7).ceil()
+                            ? 'Great job! Review the answers below to master the rest.'
+                            : 'Good try! Check the answer review and try again.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppTheme.mutedText),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
             children: [
-              const Icon(
-                Icons.emoji_events_rounded,
-                color: AppTheme.primaryGreen,
-                size: 56,
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'You scored $_score / ${_questions.length}',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.darkText,
+              Expanded(
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 12,
                     ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.check_circle_rounded,
+                          color: AppTheme.primaryGreen,
+                          size: 28,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '$_score',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.primaryGreen,
+                              ),
+                        ),
+                        const Text(
+                          'Correct Answers',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.mutedText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                perfect
-                    ? 'Amazing! You sorted every waste item correctly.'
-                    : good
-                        ? 'Great job! Keep practicing smart segregation.'
-                        : 'Good try! Check the Categories tab and play again.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppTheme.mutedText),
-              ),
-              const SizedBox(height: 22),
-              FilledButton.icon(
-                onPressed: _restart,
-                icon: const Icon(Icons.replay_rounded),
-                label: const Text('Play Again'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 12,
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.cancel_rounded,
+                          color: errorColor,
+                          size: 28,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '$wrongCount',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: errorColor,
+                              ),
+                        ),
+                        const Text(
+                          'Wrong Answers',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.mutedText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 20),
+          Text(
+            'Answer Review',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.darkText,
+                ),
+          ),
+          const SizedBox(height: 10),
+          ...List.generate(total, (index) {
+            final item = _questions[index];
+            final userAnswer = _answers[index] ?? 'No answer';
+            final isCorrect = userAnswer == item.mainCategory;
+            final tint = isCorrect ? AppTheme.primaryGreen : errorColor;
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: ListTile(
+                leading: WasteIconBadge(
+                  wasteType: item.mainCategory,
+                  color: tint,
+                  iconOverride:
+                      isCorrect ? Icons.check_circle_outline : Icons.cancel_outlined,
+                ),
+                title: Text(
+                  item.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.darkText,
+                  ),
+                ),
+                subtitle: Text(
+                  isCorrect
+                      ? 'Your answer: $userAnswer (${item.binName})'
+                      : 'Your answer: $userAnswer • Correct: ${item.mainCategory} (${item.binName})',
+                  style: TextStyle(
+                    color: isCorrect ? AppTheme.mutedText : errorColor,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            );
+          }),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _restart,
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+            icon: const Icon(Icons.replay_rounded),
+            label: const Text(
+              'Try Again',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
       ),
     );
   }
