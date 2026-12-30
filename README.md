@@ -17,12 +17,13 @@ Clean, simple full-stack smart waste tracking and recycling application built wi
 - **Sign Up Screen**: Dedicated registration screen with **Name**, **Email**, **Password**, and **Confirm Password** fields (including matching-password validation and visibility toggles). After sign up, the Home dashboard greets the user by name.
 - **Green & White Material 3 Design**: Pure white surfaces (`#FFFFFF`), eco-green primary (`#1E8449`), soft mint tints (`#ECF8F0`), and hairline green borders (`#D4EBD9`).
 - **Bottom Navigation (5 Tabs)**:
-  - **Home**: Personalized **Welcome** message, green **WasteBox Message** banner (**Report waste** / **View bins**), live **Search bar**, **Waste Categories**, **Quick Eco Quiz** card, 2×2 metrics grid, and **Daily Eco Tips**.
+  - **Home**: Personalized **Welcome** message, green **WasteBox Message** banner (**Report waste** / **View bins**), live **Search bar**, **Waste Categories**, **Quick Eco Quiz** card, 2×2 metrics grid, and **Daily Eco Tips** preview (with **See all** link to `DailyTipsScreen`).
   - **Search**: Searchable waste items catalog (`Source-Code/lib/data/waste_items.dart`) for **paper**, **plastic**, **food**, **batteries**, cans, bulbs, and more — showing the right bin, disposal badge (**Recyclable** / **Compostable** / **Hazardous**), disposal tip bottom sheet, quick filter chips, and matching smart bins.
   - **Categories**: Three main waste categories — **Wet Waste** (Green Bin • Compostable), **Dry Waste** (Blue Bin • Recyclable), and **Hazardous Waste** (Red Bin • Handle Safely). Tapping any category opens `CategoryDetailScreen` showing every item with a simple description and disposal tip (**Vegetable Peels**, **Fruit Waste**, **Leftover Food** under **Wet Waste**; **Paper**, **Cardboard**, **Plastic Bottles**, **Glass** under **Dry Waste**; **Batteries**, **Expired Medicines**, **Paint & Chemicals**, **CFL & LED Bulbs**, **E-Waste & Chargers**, **Aerosol & Spray Cans** under **Hazardous Waste**).
   - **Item Detail Screen** (`ItemDetailScreen`): Selecting any waste item from **Search** or **Categories** displays its **name**, visual preview (**image** support via optional `imageAsset` with distinct Material icon artwork fallback), **waste category** & target bin badge, simple description, numbered **Disposal Instructions**, and eco tip.
   - **Quiz**: Interactive 6-question multiple-choice **Eco Quiz** pulling items from `kWasteItemsCatalog` (`Vegetable Peels`, `Plastic Bottles`, `Batteries`, `Leftover Food`, `Glass`, `Expired Medicines`) where users identify **Wet Waste**, **Dry Waste**, or **Hazardous Waste**, with progress bar, instant feedback tips, a results screen displaying **Quiz Score**, **Correct Answers**, **Wrong Answers**, item-by-item **Answer Review**, and a **Try Again** button.
-  - **Profile**: Displays user name/email, bins/pickup counts, shortcuts to **Report Waste** and **Segregation Guide**, and **Log Out**.
+  - **Profile**: Displays user name/email, bins/pickup counts, shortcuts to **Report Waste**, **Daily Eco Tips**, and **Segregation Guide**, and **Log Out**.
+  - **Daily Eco Tips Page** (`DailyTipsScreen`): Dedicated page with a **Tip of the Day** banner, progress counter (`done / total`), category filter chips (**All**, **Wet Waste**, **Dry Waste**, **Hazardous Waste**, **Recycling**), and 10 simple waste management & recycling tips users can check off.
 - **Smart Bins Screen**: Filter bins by status (`All`, `Empty`, `Half`, `Full`), inspect fill levels, and mark bins empty.
 - **Report Waste Screen**: Icon-labeled waste-type chips, fill-level slider, optional pickup request toggle, and local persistence.
 - **Segregation Guide**: Quick visual reference for sorting Organic, Plastic, Paper, and E-Waste.
@@ -43,9 +44,9 @@ wastebox/
 ├── Source-Code/      # Flutter & Dart app (Android + Web)
 │   └── lib/
 │       ├── core/     # API endpoint constants (api_config.dart)
-│       ├── data/     # Searchable waste items catalog (waste_items.dart)
+│       ├── data/     # Searchable waste items & daily tips (waste_items.dart, daily_tips.dart)
 │       ├── models/   # WasteBin & PickupRequest models
-│       ├── screens/  # Splash, Login, SignUp, Dashboard, Search, Categories, CategoryDetail, ItemDetail, Quiz, Profile, Bins, Report, Guide
+│       ├── screens/  # Splash, Login, SignUp, Dashboard, Search, Categories, CategoryDetail, ItemDetail, Quiz, DailyTips, Profile, Bins, Report, Guide
 │       ├── services/ # Local persistence service (shared_preferences)
 │       ├── theme/    # Green & white Material 3 AppTheme
 │       └── widgets/  # WasteBoxLogo, WasteIconBadge, StatCard, BinCard

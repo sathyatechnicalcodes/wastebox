@@ -9,6 +9,7 @@ class ProfileScreen extends StatelessWidget {
     required this.totalBins,
     required this.totalPickups,
     required this.onOpenGuide,
+    required this.onOpenTips,
     required this.onOpenReport,
     required this.onLogout,
     this.userName,
@@ -18,6 +19,7 @@ class ProfileScreen extends StatelessWidget {
   final int totalBins;
   final int totalPickups;
   final VoidCallback onOpenGuide;
+  final VoidCallback onOpenTips;
   final VoidCallback onOpenReport;
   final VoidCallback onLogout;
   final String? userName;
@@ -147,6 +149,16 @@ class ProfileScreen extends StatelessWidget {
                   title: const Text('Report Waste / Add Bin'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: onOpenReport,
+                ),
+                const Divider(height: 1, color: AppTheme.borderGreen),
+                ListTile(
+                  leading: const Icon(
+                    Icons.lightbulb_outline_rounded,
+                    color: AppTheme.primaryGreen,
+                  ),
+                  title: const Text('Daily Eco Tips'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenTips,
                 ),
                 const Divider(height: 1, color: AppTheme.borderGreen),
                 ListTile(

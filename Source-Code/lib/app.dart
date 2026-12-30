@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'models/waste_bin.dart';
 import 'screens/bins_screen.dart';
 import 'screens/categories_screen.dart';
+import 'screens/daily_tips_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/login_screen.dart';
@@ -115,6 +116,12 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
     );
   }
 
+  void _openTipsPage(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const DailyTipsScreen()),
+    );
+  }
+
   void _logout() {
     setState(() {
       _userName = null;
@@ -154,6 +161,7 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
             userName: _userName,
             userEmail: _userEmail,
             onOpenGuide: () => _openGuidePage(shellContext),
+            onOpenTips: () => _openTipsPage(shellContext),
             onOpenReport: () => _openReportPage(shellContext),
             onLogout: _logout,
           ),

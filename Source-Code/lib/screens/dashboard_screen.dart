@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/daily_tips.dart';
 import '../models/waste_bin.dart';
 import '../theme/app_theme.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/waste_icon_badge.dart';
 import 'category_detail_screen.dart';
+import 'daily_tips_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -45,23 +47,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ),
   ];
 
-  static const _dailyTips = [
-    (
-      title: 'Rinse before recycling',
-      body: 'Clean plastic bottles and jars so they stay recyclable.',
-      icon: Icons.water_drop_outlined,
-    ),
-    (
-      title: 'Separate wet & dry waste',
-      body: 'Keep organic kitchen scraps out of paper and plastic bins.',
-      icon: Icons.eco_outlined,
-    ),
-    (
-      title: 'Drop e-waste safely',
-      body: 'Never throw batteries or chargers in general trash.',
-      icon: Icons.battery_charging_full_outlined,
-    ),
-  ];
+  static const _dailyTips = kDailyTips;
 
   @override
   void dispose() {
@@ -515,14 +501,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 20),
 
           // Daily Tips
-          Text(
-            'Daily Eco Tips',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.darkText,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Daily Eco Tips',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.darkText,
+                    ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const DailyTipsScreen(),
+                  ),
                 ),
+                child: const Text('See all'),
+              ),
+            ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           if (filteredTips.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
@@ -532,7 +531,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             )
           else
-            ...filteredTips.map(
+            ...filteredTips.take(3).map(
               (tip) => Card(
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
@@ -563,6 +562,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: const TextStyle(
                       color: AppTheme.mutedText,
                       fontSize: 12,
+                    ),
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const DailyTipsScreen(),
                     ),
                   ),
                 ),

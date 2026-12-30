@@ -159,5 +159,15 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Sathya'), findsOneWidget);
+
+    // Open Daily Eco Tips page from Profile
+    await tester.tap(find.text('Daily Eco Tips'));
+    await tester.pumpAndSettle();
+    expect(find.text('TIP OF THE DAY'), findsOneWidget);
+    expect(find.text('Rinse before recycling'), findsWidgets);
+    expect(find.text('Compost vegetable peels'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Hazardous Waste'));
+    await tester.pumpAndSettle();
+    expect(find.text('Drop batteries safely'), findsOneWidget);
   });
 }
