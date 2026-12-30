@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/daily_tips.dart';
 import '../models/quiz_result.dart';
 import '../theme/app_theme.dart';
+import '../widgets/activity_progress_tile.dart';
 import '../widgets/waste_icon_badge.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -10,6 +12,8 @@ class ProfileScreen extends StatelessWidget {
     required this.totalBins,
     required this.totalPickups,
     required this.quizResults,
+    required this.completedTipsCount,
+    required this.exploredCategoriesCount,
     required this.onOpenQuiz,
     required this.onOpenGuide,
     required this.onOpenTips,
@@ -22,6 +26,8 @@ class ProfileScreen extends StatelessWidget {
   final int totalBins;
   final int totalPickups;
   final List<QuizResult> quizResults;
+  final int completedTipsCount;
+  final int exploredCategoriesCount;
   final VoidCallback onOpenQuiz;
   final VoidCallback onOpenGuide;
   final VoidCallback onOpenTips;
@@ -56,6 +62,18 @@ class ProfileScreen extends StatelessWidget {
         : (quizResults.fold<int>(0, (sum, r) => sum + r.percentage) /
                 quizResults.length)
             .round();
+
+    const quizGoal = 3;
+    const categoryGoal = 3;
+    final totalTips = kDailyTips.length;
+    final quizGoalProgress = (completedCount / quizGoal).clamp(0.0, 1.0);
+    final tipsProgress =
+        totalTips == 0 ? 0.0 : (completedTipsCount / totalTips).clamp(0.0, 1.0);
+    final categoriesProgress =
+        (exploredCategoriesCount / categoryGoal).clamp(0.0, 1.0);
+    final overallProgress =
+        (quizGoalProgress + tipsProgress + categoriesProgress) / 3;
+    final overallPercent = (overallProgress * 100).round();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
@@ -258,6 +276,109 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 18),
+
+          // Progress & Activities Indicators
+          Text(
+            'Progress & Activities',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.darkText,
+                ),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 58,
+                        height: 58,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            CircularProgressIndicator(
+                              value: overallProgress,
+                              strokeWidth: 6,
+                              color: AppTheme.primaryGreen,
+                              backgroundColor: AppTheme.softMint,
+                            ),
+                            Text(
+                              '$overallPercent%',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.darkText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Overall Eco Progress',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.darkText,
+                              ),
+                            ),
+                            SizedBox(height: 3),
+                            Text(
+                              'Complete quizzes, check off daily tips, and explore categories.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.mutedText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  const Divider(height: 1, color: AppTheme.borderGreen),
+                  const SizedBox(height: 14),
+                  ActivityProgressTile(
+                    title: 'Quiz Accuracy',
+                    subtitle: completedCount == 0 ? 'No quiz yet' : '$avgPercent% avg',
+                    value: avgPercent / 100,
+                    icon: Icons.trending_up_rounded,
+                  ),
+                  const SizedBox(height: 14),
+                  ActivityProgressTile(
+                    title: 'Quizzes Completed',
+                    subtitle: '$completedCount / $quizGoal',
+                    value: quizGoalProgress,
+                    icon: Icons.quiz_outlined,
+                  ),
+                  const SizedBox(height: 14),
+                  ActivityProgressTile(
+                    title: 'Daily Eco Tips Done',
+                    subtitle: '$completedTipsCount / $totalTips',
+                    value: tipsProgress,
+                    icon: Icons.lightbulb_outline_rounded,
+                  ),
+                  const SizedBox(height: 14),
+                  ActivityProgressTile(
+                    title: 'Categories Explored',
+                    subtitle: '$exploredCategoriesCount / $categoryGoal',
+                    value: categoriesProgress,
+                    icon: Icons.category_outlined,
+                    accentColor: const Color(0xFF1D6FA5),
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 18),
 

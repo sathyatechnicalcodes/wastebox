@@ -9,6 +9,8 @@ class WasteBoxService {
   static const _binsKey = 'wastebox_bins_v1';
   static const _pickupsKey = 'wastebox_pickups_v1';
   static const _quizResultsKey = 'wastebox_quiz_results_v1';
+  static const _completedTipsKey = 'wastebox_completed_tips_v1';
+  static const _exploredCategoriesKey = 'wastebox_explored_categories_v1';
 
   static List<WasteBin> seedBins() => [
         WasteBin(
@@ -141,6 +143,42 @@ class WasteBoxService {
       final prefs = await SharedPreferences.getInstance();
       final encoded = jsonEncode(results.map((r) => r.toJson()).toList());
       await prefs.setString(_quizResultsKey, encoded);
+    } catch (_) {
+      // Ignore storage write errors in restricted environments.
+    }
+  }
+
+  Future<Set<String>> loadCompletedTipIds() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return (prefs.getStringList(_completedTipsKey) ?? const []).toSet();
+    } catch (_) {
+      return <String>{};
+    }
+  }
+
+  Future<void> saveCompletedTipIds(Set<String> tipIds) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_completedTipsKey, tipIds.toList());
+    } catch (_) {
+      // Ignore storage write errors in restricted environments.
+    }
+  }
+
+  Future<Set<String>> loadExploredCategories() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return (prefs.getStringList(_exploredCategoriesKey) ?? const []).toSet();
+    } catch (_) {
+      return <String>{};
+    }
+  }
+
+  Future<void> saveExploredCategories(Set<String> categories) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_exploredCategoriesKey, categories.toList());
     } catch (_) {
       // Ignore storage write errors in restricted environments.
     }

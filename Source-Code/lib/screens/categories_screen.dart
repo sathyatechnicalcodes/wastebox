@@ -9,10 +9,12 @@ class CategoriesScreen extends StatelessWidget {
     super.key,
     required this.onOpenGuide,
     required this.onOpenBins,
+    this.onCategoryExplored,
   });
 
   final VoidCallback onOpenGuide;
   final VoidCallback onOpenBins;
+  final ValueChanged<String>? onCategoryExplored;
 
   static const _mainCategories = [
     (
@@ -48,6 +50,7 @@ class CategoriesScreen extends StatelessWidget {
       Color color,
     }) category,
   ) {
+    onCategoryExplored?.call(category.name);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => CategoryDetailScreen(

@@ -5,7 +5,14 @@ import '../theme/app_theme.dart';
 import '../widgets/waste_icon_badge.dart';
 
 class DailyTipsScreen extends StatefulWidget {
-  const DailyTipsScreen({super.key});
+  const DailyTipsScreen({
+    super.key,
+    this.completedTipIds,
+    this.onToggleTip,
+  });
+
+  final Set<String>? completedTipIds;
+  final ValueChanged<String>? onToggleTip;
 
   @override
   State<DailyTipsScreen> createState() => _DailyTipsScreenState();
@@ -21,16 +28,21 @@ class _DailyTipsScreenState extends State<DailyTipsScreen> {
   ];
 
   String _selectedFilter = 'All';
-  final Set<String> _completedIds = {};
+  late final Set<String> _localCompletedIds = {
+    ...?widget.completedTipIds,
+  };
+
+  Set<String> get _activeCompletedIds => _localCompletedIds;
 
   void _toggleCompleted(String id) {
     setState(() {
-      if (_completedIds.contains(id)) {
-        _completedIds.remove(id);
+      if (_localCompletedIds.contains(id)) {
+        _localCompletedIds.remove(id);
       } else {
-        _completedIds.add(id);
+        _localCompletedIds.add(id);
       }
     });
+    widget.onToggleTip?.call(id);
   }
 
   Color _chipAccent(String category) {
@@ -43,6 +55,8 @@ class _DailyTipsScreenState extends State<DailyTipsScreen> {
   @override
   Widget build(BuildContext context) {
     final tipOfTheDay = kDailyTips.first;
+    final doneCount = _activeCompletedIds.length;
+    final progress = kDailyTips.isEmpty ? 0.0 : doneCount / kDailyTips.length;
     final visibleTips = _selectedFilter == 'All'
         ? kDailyTips
         : kDailyTips.where((tip) => tip.category == _selectedFilter).toList();
@@ -98,7 +112,7 @@ class _DailyTipsScreenState extends State<DailyTipsScreen> {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        '${_completedIds.length}/${kDailyTips.length} done',
+                        '$doneCount/${kDailyTips.length} done',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 11,
@@ -124,6 +138,16 @@ class _DailyTipsScreenState extends State<DailyTipsScreen> {
                     color: Colors.white70,
                     fontSize: 13.5,
                     height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 7,
+                    color: Colors.white,
+                    backgroundColor: Colors.white.withValues(alpha: 0.25),
                   ),
                 ),
               ],
@@ -173,7 +197,7 @@ class _DailyTipsScreenState extends State<DailyTipsScreen> {
           const SizedBox(height: 10),
           ...visibleTips.map((tip) {
             final accent = _chipAccent(tip.category);
-            final done = _completedIds.contains(tip.id);
+            final done = _activeCompletedIds.contains(tip.id);
 
             return Card(
               margin: const EdgeInsets.only(bottom: 12),

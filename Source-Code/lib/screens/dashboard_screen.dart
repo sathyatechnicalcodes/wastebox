@@ -16,6 +16,8 @@ class DashboardScreen extends StatefulWidget {
     required this.onReportTap,
     required this.onViewBinsTap,
     this.onQuizTap,
+    this.onOpenTips,
+    this.onCategoryExplored,
     this.userName,
     this.userEmail,
   });
@@ -25,6 +27,8 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback onReportTap;
   final VoidCallback onViewBinsTap;
   final VoidCallback? onQuizTap;
+  final VoidCallback? onOpenTips;
+  final ValueChanged<String>? onCategoryExplored;
   final String? userName;
   final String? userEmail;
 
@@ -333,20 +337,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(16),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => CategoryDetailScreen(
-                                categoryName: category.$1,
-                                binLabel: category.$2,
-                                description: category.$1 == 'Wet Waste'
-                                    ? 'Biodegradable organic waste from kitchens and gardens.'
-                                    : category.$1 == 'Dry Waste'
-                                        ? 'Clean, moisture-free waste suitable for recycling or recovery.'
-                                        : 'Toxic, chemical, or electrical waste needing special disposal.',
-                                accentColor: category.$4,
+                          onTap: () {
+                            widget.onCategoryExplored?.call(category.$1);
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => CategoryDetailScreen(
+                                  categoryName: category.$1,
+                                  binLabel: category.$2,
+                                  description: category.$1 == 'Wet Waste'
+                                      ? 'Biodegradable organic waste from kitchens and gardens.'
+                                      : category.$1 == 'Dry Waste'
+                                          ? 'Clean, moisture-free waste suitable for recycling or recovery.'
+                                          : 'Toxic, chemical, or electrical waste needing special disposal.',
+                                  accentColor: category.$4,
+                                ),
                               ),
-                            ),
-                          ),
+                            );
+                          },
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               vertical: 14,
@@ -512,11 +519,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
               ),
               TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const DailyTipsScreen(),
-                  ),
-                ),
+                onPressed: widget.onOpenTips ??
+                    () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const DailyTipsScreen(),
+                          ),
+                        ),
                 child: const Text('See all'),
               ),
             ],
@@ -564,11 +572,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       fontSize: 12,
                     ),
                   ),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const DailyTipsScreen(),
-                    ),
-                  ),
+                  onTap: widget.onOpenTips ??
+                      () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const DailyTipsScreen(),
+                            ),
+                          ),
                 ),
               ),
             ),

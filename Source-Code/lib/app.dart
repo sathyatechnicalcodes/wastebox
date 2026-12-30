@@ -36,6 +36,8 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
   List<WasteBin> _bins = WasteBoxService.seedBins();
   List<PickupRequest> _pickups = WasteBoxService.seedPickups();
   List<QuizResult> _quizResults = [];
+  Set<String> _completedTipIds = {};
+  Set<String> _exploredCategories = {};
 
   @override
   void initState() {
@@ -48,13 +50,38 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       _service.loadBins(),
       _service.loadPickups(),
       _service.loadQuizResults(),
+      _service.loadCompletedTipIds(),
+      _service.loadExploredCategories(),
     ]);
     if (!mounted) return;
     setState(() {
       _bins = results[0] as List<WasteBin>;
       _pickups = results[1] as List<PickupRequest>;
       _quizResults = results[2] as List<QuizResult>;
+      _completedTipIds = results[3] as Set<String>;
+      _exploredCategories = results[4] as Set<String>;
     });
+  }
+
+  Future<void> _toggleTip(String tipId) async {
+    setState(() {
+      final next = Set<String>.from(_completedTipIds);
+      if (next.contains(tipId)) {
+        next.remove(tipId);
+      } else {
+        next.add(tipId);
+      }
+      _completedTipIds = next;
+    });
+    await _service.saveCompletedTipIds(_completedTipIds);
+  }
+
+  Future<void> _markCategoryExplored(String categoryName) async {
+    if (_exploredCategories.contains(categoryName)) return;
+    setState(() {
+      _exploredCategories = {..._exploredCategories, categoryName};
+    });
+    await _service.saveExploredCategories(_exploredCategories);
   }
 
   Future<void> _recordQuizResult(int score, int total) async {
@@ -134,7 +161,12 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
 
   void _openTipsPage(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const DailyTipsScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) => DailyTipsScreen(
+          completedTipIds: _completedTipIds,
+          onToggleTip: _toggleTip,
+        ),
+      ),
     );
   }
 
@@ -160,6 +192,8 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
             onReportTap: () => _openReportPage(shellContext),
             onViewBinsTap: () => _openBinsPage(shellContext),
             onQuizTap: () => setState(() => _selectedIndex = 3),
+            onOpenTips: () => _openTipsPage(shellContext),
+            onCategoryExplored: _markCategoryExplored,
           ),
           SearchScreen(
             bins: _bins,
@@ -169,12 +203,15 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
           CategoriesScreen(
             onOpenGuide: () => _openGuidePage(shellContext),
             onOpenBins: () => _openBinsPage(shellContext),
+            onCategoryExplored: _markCategoryExplored,
           ),
           QuizScreen(onQuizCompleted: _recordQuizResult),
           ProfileScreen(
             totalBins: _bins.length,
             totalPickups: _pickups.length,
             quizResults: _quizResults,
+            completedTipsCount: _completedTipIds.length,
+            exploredCategoriesCount: _exploredCategories.length,
             userName: _userName,
             userEmail: _userEmail,
             onOpenQuiz: () => setState(() => _selectedIndex = 3),

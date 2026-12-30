@@ -163,6 +163,14 @@ void main() {
     expect(find.text('Completed Quizzes'), findsOneWidget);
     expect(find.text('Best Score'), findsOneWidget);
     expect(find.text('Average Score'), findsOneWidget);
+    expect(find.text('Progress & Activities'), findsOneWidget);
+    expect(find.text('Overall Eco Progress'), findsOneWidget);
+    expect(find.text('Quiz Accuracy'), findsOneWidget);
+    expect(find.text('Quizzes Completed'), findsOneWidget);
+    expect(find.text('Daily Eco Tips Done'), findsOneWidget);
+    expect(find.text('Categories Explored'), findsOneWidget);
+    expect(find.text('3 / 3 (100%)'), findsOneWidget);
+    await tester.ensureVisible(find.text('Quiz #1 • 5 / 6'));
     expect(find.text('Quiz #1 • 5 / 6'), findsOneWidget);
 
     // Open Daily Eco Tips page from Profile
