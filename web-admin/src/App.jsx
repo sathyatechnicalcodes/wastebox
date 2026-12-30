@@ -34,6 +34,7 @@ export default function App() {
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
   const [quizzes, setQuizzes] = useState([]);
+  const [quizResults, setQuizResults] = useState([]);
   const [quizSummary, setQuizSummary] = useState({ completedQuizzes: 0, averagePercentage: 0 });
   const [bins, setBins] = useState([]);
   const [pickups, setPickups] = useState([]);
@@ -41,6 +42,7 @@ export default function App() {
   const [binFilter, setBinFilter] = useState('All');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -72,6 +74,7 @@ export default function App() {
       setCategories(categoriesData);
       setItems(itemsData);
       setQuizzes(quizzesData);
+      setQuizResults(quizResultsData.results || []);
       setQuizSummary(quizResultsData.summary || { completedQuizzes: 0, averagePercentage: 0 });
       setBins(binsData);
       setPickups(pickupsData);
@@ -87,6 +90,22 @@ export default function App() {
     loadData();
   }, [loadData]);
 
+  async function runAction(action, successMessage) {
+    setError('');
+    setNotice('');
+    try {
+      await action();
+      await loadData();
+      if (successMessage) setNotice(successMessage);
+    } catch (err) {
+      setError(err.message || 'Operation failed. Please check the backend logs.');
+    }
+  }
+
+  function confirmDelete(label) {
+    return window.confirm(`Delete "${label}"? This cannot be undone.`);
+  }
+
   const visibleBins = binFilter === 'All' ? bins : bins.filter((b) => b.status === binFilter);
 
   return (
@@ -100,7 +119,8 @@ export default function App() {
         </span>
       </div>
 
-      {error && <div className="alert">{error}</div>}
+      {error && <div className="alert" role="alert">{error}</div>}
+      {notice && <div className="notice" role="status">{notice}</div>}
 
       <nav className="tabs" aria-label="Admin dashboard sections">
         {TABS.map((tab) => (
@@ -150,17 +170,15 @@ export default function App() {
         <WasteItemsPanel
           items={items}
           categories={categories}
-          onCreate={async (payload) => {
-            await wasteboxApi.createItem(payload);
-            await loadData();
-          }}
-          onUpdate={async (id, payload) => {
-            await wasteboxApi.updateItem(id, payload);
-            await loadData();
-          }}
-          onDelete={async (id) => {
-            await wasteboxApi.deleteItem(id);
-            await loadData();
+          onCreate={(payload) =>
+            runAction(() => wasteboxApi.createItem(payload), 'Waste item added.')
+          }
+          onUpdate={(id, payload) =>
+            runAction(() => wasteboxApi.updateItem(id, payload), 'Waste item updated.')
+          }
+          onDelete={(id) => {
+            if (!confirmDelete('this waste item')) return;
+            return runAction(() => wasteboxApi.deleteItem(id), 'Waste item deleted.');
           }}
         />
       )}
@@ -168,37 +186,68 @@ export default function App() {
       {activeTab === 'categories' && (
         <CategoriesPanel
           categories={categories}
-          onCreate={async (payload) => {
-            await wasteboxApi.createCategory(payload);
-            await loadData();
-          }}
-          onUpdate={async (id, payload) => {
-            await wasteboxApi.updateCategory(id, payload);
-            await loadData();
-          }}
-          onDelete={async (id) => {
-            await wasteboxApi.deleteCategory(id);
-            await loadData();
+          onCreate={(payload) =>
+            runAction(() => wasteboxApi.createCategory(payload), 'Category added.')
+          }
+          onUpdate={(id, payload) =>
+            runAction(() => wasteboxApi.updateCategory(id, payload), 'Category updated.')
+          }
+          onDelete={(id) => {
+            if (!confirmDelete('this category')) return;
+            return runAction(() => wasteboxApi.deleteCategory(id), 'Category deleted.');
           }}
         />
       )}
 
       {activeTab === 'quizzes' && (
-        <QuizPanel
-          quizzes={quizzes}
-          onCreate={async (payload) => {
-            await wasteboxApi.createQuiz(payload);
-            await loadData();
-          }}
-          onUpdate={async (id, payload) => {
-            await wasteboxApi.updateQuiz(id, payload);
-            await loadData();
-          }}
-          onDelete={async (id) => {
-            await wasteboxApi.deleteQuiz(id);
-            await loadData();
-          }}
-        />
+        <div className="main-column">
+          <QuizPanel
+            quizzes={quizzes}
+            onCreate={(payload) =>
+              runAction(() => wasteboxApi.createQuiz(payload), 'Quiz question added.')
+            }
+            onUpdate={(id, payload) =>
+              runAction(() => wasteboxApi.updateQuiz(id, payload), 'Quiz question updated.')
+            }
+            onDelete={(id) => {
+              if (!confirmDelete('this quiz question')) return;
+              return runAction(() => wasteboxApi.deleteQuiz(id), 'Quiz question deleted.');
+            }}
+          />
+          <section className="panel">
+            <h2>Recent Quiz Results ({quizResults.length})</h2>
+            {quizResults.length === 0 ? (
+              <p className="empty-state">No quiz submissions recorded yet.</p>
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>User ID</th>
+                      <th>Score</th>
+                      <th>Wrong</th>
+                      <th>Percentage</th>
+                      <th>Completed</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {quizResults.map((res) => (
+                      <tr key={res.id}>
+                        <td className="muted">{res.userId || 'Guest'}</td>
+                        <td><strong>{res.score} / {res.total}</strong></td>
+                        <td>{res.wrong}</td>
+                        <td><span className="badge">{res.percentage}%</span></td>
+                        <td className="muted">
+                          {res.completedAt ? new Date(res.completedAt).toLocaleString() : '-'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
       )}
 
       {activeTab === 'bins' && (
@@ -208,38 +257,38 @@ export default function App() {
               bins={visibleBins}
               filter={binFilter}
               onFilterChange={setBinFilter}
-              onEmpty={async (id) => {
-                await wasteboxApi.updateBin(id, { fillLevel: 0 });
-                await loadData();
+              onEmpty={(id) =>
+                runAction(() => wasteboxApi.updateBin(id, { fillLevel: 0 }), 'Bin marked empty.')
+              }
+              onDelete={(id) => {
+                if (!confirmDelete('this bin')) return;
+                return runAction(() => wasteboxApi.deleteBin(id), 'Bin deleted.');
               }}
-              onDelete={async (id) => {
-                await wasteboxApi.deleteBin(id);
-                await loadData();
-              }}
-              onRequestPickup={async (bin) => {
-                await wasteboxApi.createPickup({
-                  binId: bin.id,
-                  location: bin.location,
-                  wasteType: bin.wasteType,
-                  notes: `Requested for ${bin.name} (${bin.fillLevel}% full)`,
-                });
-                await loadData();
-              }}
+              onRequestPickup={(bin) =>
+                runAction(
+                  () =>
+                    wasteboxApi.createPickup({
+                      binId: bin.id,
+                      location: bin.location,
+                      wasteType: bin.wasteType,
+                      notes: `Requested for ${bin.name} (${bin.fillLevel}% full)`,
+                    }),
+                  `Pickup requested for ${bin.name}.`
+                )
+              }
             />
             <PickupList
               pickups={pickups}
-              onUpdateStatus={async (id, status) => {
-                await wasteboxApi.updatePickup(id, { status });
-                await loadData();
-              }}
+              onUpdateStatus={(id, status) =>
+                runAction(() => wasteboxApi.updatePickup(id, { status }), 'Pickup updated.')
+              }
             />
           </div>
           <aside>
             <AddBinForm
-              onAdd={async (payload) => {
-                await wasteboxApi.createBin(payload);
-                await loadData();
-              }}
+              onAdd={(payload) =>
+                runAction(() => wasteboxApi.createBin(payload), 'Smart bin added.')
+              }
             />
           </aside>
         </main>
