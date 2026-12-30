@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wastebox_app/app.dart';
 
 void main() {
-  testWidgets('Splash -> Login -> Sign Up -> WasteBox Home flow', (tester) async {
+  testWidgets('Splash -> Login -> Sign Up -> 5-tab navigation flow',
+      (tester) async {
     await tester.pumpWidget(const WasteBoxApp());
 
     // Splash screen
@@ -39,14 +40,24 @@ void main() {
     await tester.tap(find.text('Create Account'));
     await tester.pumpAndSettle();
 
-    // Home dashboard greets user and renders bottom navigation
+    // 5-tab bottom navigation: Home, Search, Categories, Quiz, Profile
     expect(find.text('Welcome, Sathya'), findsOneWidget);
-    expect(find.text('Waste Categories'), findsOneWidget);
-    expect(find.text('Quick Eco Quiz'), findsOneWidget);
-    expect(find.text('Daily Eco Tips'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Bins'), findsOneWidget);
-    expect(find.text('Report'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+    expect(find.text('Search'), findsOneWidget);
+    expect(find.text('Categories'), findsOneWidget);
+    expect(find.text('Quiz'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+
+    await tester.tap(find.text('Search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search WasteBox'), findsOneWidget);
+
+    await tester.tap(find.text('Quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Eco Quiz'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sathya'), findsOneWidget);
   });
 }

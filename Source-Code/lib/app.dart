@@ -2,10 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'models/waste_bin.dart';
 import 'screens/bins_screen.dart';
+import 'screens/categories_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/quiz_screen.dart';
 import 'screens/report_screen.dart';
+import 'screens/search_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/wastebox_service.dart';
@@ -67,7 +71,6 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       if (pickup != null) {
         _pickups = [pickup, ..._pickups];
       }
-      _selectedIndex = 1;
     });
     await _service.saveBins(_bins);
     if (pickup != null) {
@@ -75,51 +78,122 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
     }
   }
 
-  Widget _buildMainShell() {
-    final destinations = <Widget>[
-      DashboardScreen(
-        bins: _bins,
-        pickups: _pickups,
-        userName: _userName,
-        userEmail: _userEmail,
-        onReportTap: () => setState(() => _selectedIndex = 2),
-        onViewBinsTap: () => setState(() => _selectedIndex = 1),
+  void _openBinsPage(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StatefulBuilder(
+          builder: (routeContext, setRouteState) => BinsScreen(
+            bins: _bins,
+            onMarkEmpty: (id) async {
+              await _markBinEmpty(id);
+              if (routeContext.mounted) {
+                setRouteState(() {});
+              }
+            },
+          ),
+        ),
       ),
-      BinsScreen(bins: _bins, onMarkEmpty: _markBinEmpty),
-      ReportScreen(onSubmit: _addReport),
-      const GuideScreen(),
-    ];
+    );
+  }
 
-    return Scaffold(
-      key: const ValueKey('main-shell'),
-      body: IndexedStack(index: _selectedIndex, children: destinations),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.delete_outline),
-            selectedIcon: Icon(Icons.delete),
-            label: 'Bins',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.add_box_outlined),
-            selectedIcon: Icon(Icons.add_box),
-            label: 'Report',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'Guide',
-          ),
-        ],
+  void _openReportPage(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (routeContext) => ReportScreen(
+          onSubmit: (bin, pickup) {
+            _addReport(bin, pickup);
+            Navigator.of(routeContext).pop();
+          },
+        ),
       ),
+    );
+  }
+
+  void _openGuidePage(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const GuideScreen()),
+    );
+  }
+
+  void _logout() {
+    setState(() {
+      _userName = null;
+      _userEmail = null;
+      _selectedIndex = 0;
+      _stage = _AppStage.login;
+    });
+  }
+
+  Widget _buildMainShell() {
+    return Builder(
+      key: const ValueKey('main-shell'),
+      builder: (shellContext) {
+        final destinations = <Widget>[
+          DashboardScreen(
+            bins: _bins,
+            pickups: _pickups,
+            userName: _userName,
+            userEmail: _userEmail,
+            onReportTap: () => _openReportPage(shellContext),
+            onViewBinsTap: () => _openBinsPage(shellContext),
+          ),
+          SearchScreen(
+            bins: _bins,
+            onOpenBins: () => _openBinsPage(shellContext),
+            onOpenCategories: () => setState(() => _selectedIndex = 2),
+          ),
+          CategoriesScreen(
+            onOpenGuide: () => _openGuidePage(shellContext),
+            onOpenBins: () => _openBinsPage(shellContext),
+          ),
+          const QuizScreen(),
+          ProfileScreen(
+            totalBins: _bins.length,
+            totalPickups: _pickups.length,
+            userName: _userName,
+            userEmail: _userEmail,
+            onOpenGuide: () => _openGuidePage(shellContext),
+            onOpenReport: () => _openReportPage(shellContext),
+            onLogout: _logout,
+          ),
+        ];
+
+        return Scaffold(
+          body: IndexedStack(index: _selectedIndex, children: destinations),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) =>
+                setState(() => _selectedIndex = index),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.search_outlined),
+                selectedIcon: Icon(Icons.search),
+                label: 'Search',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.category_outlined),
+                selectedIcon: Icon(Icons.category),
+                label: 'Categories',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.quiz_outlined),
+                selectedIcon: Icon(Icons.quiz),
+                label: 'Quiz',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'Profile',
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

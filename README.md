@@ -11,12 +11,17 @@ Clean, simple full-stack smart waste tracking and recycling application built wi
 ## Features
 
 ### Flutter & Dart Mobile / Web App (`Source-Code/`)
-- **App Flow**: `Splash Screen` → `Login` / `Sign Up` → `Home Dashboard` (`Home`, `Bins`, `Report`, `Guide`).
+- **App Flow**: `Splash Screen` → `Login` / `Sign Up` → 5-tab app shell (**Home**, **Search**, **Categories**, **Quiz**, **Profile**).
 - **Splash Screen**: Clean green-and-white intro screen featuring the **WasteBox** logo, application name, waste-category icons, and a **Get Started** button.
 - **Login Screen**: Email and password inputs with validation, password visibility toggle, **Login** button, and **Sign Up** navigation link (demo-mode local validation).
 - **Sign Up Screen**: Dedicated registration screen with **Name**, **Email**, **Password**, and **Confirm Password** fields (including matching-password validation and visibility toggles). After sign up, the Home dashboard greets the user by name.
 - **Green & White Material 3 Design**: Pure white surfaces (`#FFFFFF`), eco-green primary (`#1E8449`), soft mint tints (`#ECF8F0`), and hairline green borders (`#D4EBD9`).
-- **Home Dashboard**: Personalized **Welcome** message, green **WasteBox Message** status banner (with **Report waste** / **View bins** actions), live **Search bar**, scrollable **Waste Categories** (**Organic**, **Plastic**, **Paper**, **E-Waste**, **General**), interactive **Quick Eco Quiz** card, 2×2 overview metrics grid, and **Daily Eco Tips**.
+- **Bottom Navigation (5 Tabs)**:
+  - **Home**: Personalized **Welcome** message, green **WasteBox Message** banner (**Report waste** / **View bins**), live **Search bar**, **Waste Categories**, **Quick Eco Quiz** card, 2×2 metrics grid, and **Daily Eco Tips**.
+  - **Search**: Live search across smart bins, locations, and waste items with quick filter tags.
+  - **Categories**: 2-column grid of waste categories (**Organic**, **Plastic**, **Paper**, **E-Waste**, **General**) with waste icons and links to the **Guide** and **Bins** pages.
+  - **Quiz**: Interactive 5-question **Eco Quiz** with progress bar, score counter, tips, and **Play Again**.
+  - **Profile**: Displays user name/email, bins/pickup counts, shortcuts to **Report Waste** and **Segregation Guide**, and **Log Out**.
 - **Smart Bins Screen**: Filter bins by status (`All`, `Empty`, `Half`, `Full`), inspect fill levels, and mark bins empty.
 - **Report Waste Screen**: Icon-labeled waste-type chips, fill-level slider, optional pickup request toggle, and local persistence.
 - **Segregation Guide**: Quick visual reference for sorting Organic, Plastic, Paper, and E-Waste.
@@ -38,7 +43,7 @@ wastebox/
 │   └── lib/
 │       ├── core/     # API endpoint constants (api_config.dart)
 │       ├── models/   # WasteBin & PickupRequest models
-│       ├── screens/  # Splash, Login, SignUp, Dashboard, Bins, Report, Guide screens
+│       ├── screens/  # Splash, Login, SignUp, Dashboard, Search, Categories, Quiz, Profile, Bins, Report, Guide
 │       ├── services/ # Local persistence service (shared_preferences)
 │       ├── theme/    # Green & white Material 3 AppTheme
 │       └── widgets/  # WasteBoxLogo, WasteIconBadge, StatCard, BinCard
