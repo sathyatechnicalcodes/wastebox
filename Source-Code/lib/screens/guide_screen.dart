@@ -1,34 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/waste_icon_badge.dart';
 
 class GuideScreen extends StatelessWidget {
   const GuideScreen({super.key});
 
   static const _categories = [
     (
-      title: 'Organic Waste',
-      subtitle: 'Green Bin',
-      examples: 'Food scraps, fruit peels, dry leaves, garden waste.',
-      icon: Icons.compost,
+      title: 'Wet Waste',
+      subtitle: 'Green Bin • Compostable',
+      examples: 'Food scraps, fruit peels, coffee grounds, tea leaves, garden waste.',
+      color: AppTheme.primaryGreen,
     ),
     (
-      title: 'Plastic & Recyclables',
-      subtitle: 'Blue / Recycle Bin',
-      examples: 'Clean bottles, jars, cans, rigid plastic containers.',
-      icon: Icons.recycling,
+      title: 'Dry Waste',
+      subtitle: 'Blue Bin • Recyclable',
+      examples: 'Paper, cardboard, clean plastic bottles, jars, aluminum cans.',
+      color: Color(0xFF1D6FA5),
     ),
     (
-      title: 'Paper & Cardboard',
-      subtitle: 'Yellow Bin',
-      examples: 'Newspapers, notebooks, dry cartons, office paper.',
-      icon: Icons.description_outlined,
-    ),
-    (
-      title: 'E-Waste & Hazardous',
-      subtitle: 'Red Bin',
-      examples: 'Batteries, chargers, bulbs, small broken electronics.',
-      icon: Icons.devices_other_outlined,
+      title: 'Hazardous Waste',
+      subtitle: 'Red Bin • Handle Safely',
+      examples: 'Batteries, chargers, LED bulbs, paint tins, expired medicines.',
+      color: Color(0xFFC43737),
     ),
   ];
 
@@ -45,15 +40,10 @@ class GuideScreen extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 12),
             child: ListTile(
               contentPadding: const EdgeInsets.all(16),
-              leading: Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppTheme.softMint,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppTheme.borderGreen),
-                ),
-                child: Icon(item.icon, color: AppTheme.primaryGreen, size: 24),
+              leading: WasteIconBadge(
+                wasteType: item.title,
+                size: 48,
+                color: item.color,
               ),
               title: Text(
                 item.title,
@@ -69,8 +59,8 @@ class GuideScreen extends StatelessWidget {
                   children: [
                     Text(
                       item.subtitle,
-                      style: const TextStyle(
-                        color: AppTheme.primaryGreen,
+                      style: TextStyle(
+                        color: item.color,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),

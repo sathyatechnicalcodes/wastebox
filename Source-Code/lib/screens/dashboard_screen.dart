@@ -32,11 +32,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _query = '';
 
   static const _wasteCategories = [
-    ('Organic', 'Food & leaves', Icons.compost),
-    ('Plastic', 'Bottles & cans', Icons.recycling),
-    ('Paper', 'Books & cartons', Icons.description_outlined),
-    ('E-Waste', 'Batteries & wires', Icons.devices_other_outlined),
-    ('General', 'Dry residual', Icons.delete_outline),
+    ('Wet Waste', 'Green Bin', Icons.compost, AppTheme.primaryGreen),
+    ('Dry Waste', 'Blue Bin', Icons.recycling, Color(0xFF1D6FA5)),
+    (
+      'Hazardous Waste',
+      'Red Bin',
+      Icons.warning_amber_rounded,
+      Color(0xFFC43737),
+    ),
   ];
 
   static const _dailyTips = [
@@ -333,57 +336,62 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             )
           else
-            SizedBox(
-              height: 106,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: filteredCategories.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
-                itemBuilder: (context, index) {
-                  final category = filteredCategories[index];
-                  return InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: widget.onViewBinsTap,
-                    child: Container(
-                      width: 102,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppTheme.softMint,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppTheme.borderGreen),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            category.$3,
-                            color: AppTheme.primaryGreen,
-                            size: 26,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            category.$1,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.darkText,
+            Row(
+              children: filteredCategories
+                  .map(
+                    (category) => Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: widget.onViewBinsTap,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 14,
+                              horizontal: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: category.$4.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: category.$4.withValues(alpha: 0.25),
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  category.$3,
+                                  color: category.$4,
+                                  size: 26,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  category.$1,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.darkText,
+                                  ),
+                                ),
+                                Text(
+                                  category.$2,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: category.$4,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          Text(
-                            category.$2,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              color: AppTheme.mutedText,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                  );
-                },
-              ),
+                  )
+                  .toList(),
             ),
           const SizedBox(height: 20),
 

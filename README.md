@@ -19,7 +19,7 @@ Clean, simple full-stack smart waste tracking and recycling application built wi
 - **Bottom Navigation (5 Tabs)**:
   - **Home**: Personalized **Welcome** message, green **WasteBox Message** banner (**Report waste** / **View bins**), live **Search bar**, **Waste Categories**, **Quick Eco Quiz** card, 2×2 metrics grid, and **Daily Eco Tips**.
   - **Search**: Searchable waste items catalog (`Source-Code/lib/data/waste_items.dart`) for **paper**, **plastic**, **food**, **batteries**, cans, bulbs, and more — showing the right bin, disposal badge (**Recyclable** / **Compostable** / **Hazardous**), disposal tip bottom sheet, quick filter chips, and matching smart bins.
-  - **Categories**: 2-column grid of waste categories (**Organic**, **Plastic**, **Paper**, **E-Waste**, **General**) with waste icons and links to the **Guide** and **Bins** pages.
+  - **Categories**: Three main waste categories — **Wet Waste** (Green Bin • Compostable), **Dry Waste** (Blue Bin • Recyclable), and **Hazardous Waste** (Red Bin • Handle Safely) — with examples, icons, and links to the **Guide** and **Bins** pages.
   - **Quiz**: Interactive 5-question **Eco Quiz** with progress bar, score counter, tips, and **Play Again**.
   - **Profile**: Displays user name/email, bins/pickup counts, shortcuts to **Report Waste** and **Segregation Guide**, and **Log Out**.
 - **Smart Bins Screen**: Filter bins by status (`All`, `Empty`, `Half`, `Full`), inspect fill levels, and mark bins empty.

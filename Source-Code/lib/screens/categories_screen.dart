@@ -13,31 +13,27 @@ class CategoriesScreen extends StatelessWidget {
   final VoidCallback onOpenGuide;
   final VoidCallback onOpenBins;
 
-  static const _categories = [
+  static const _mainCategories = [
     (
-      name: 'Organic',
-      binLabel: 'Green Bin',
-      examples: 'Food scraps, fruit peels, dry leaves, garden trimmings.',
+      name: 'Wet Waste',
+      binLabel: 'Green Bin • Compostable',
+      description: 'Biodegradable organic waste from kitchens and gardens.',
+      examples: ['Food scraps', 'Fruit peels', 'Tea leaves', 'Garden waste'],
+      color: AppTheme.primaryGreen,
     ),
     (
-      name: 'Plastic',
-      binLabel: 'Blue Recycle Bin',
-      examples: 'Clean bottles, tubs, jars, rinsed food containers.',
+      name: 'Dry Waste',
+      binLabel: 'Blue Bin • Recyclable',
+      description: 'Clean, moisture-free waste suitable for recycling or recovery.',
+      examples: ['Paper', 'Cardboard', 'Plastic bottles', 'Metal cans'],
+      color: Color(0xFF1D6FA5),
     ),
     (
-      name: 'Paper',
-      binLabel: 'Yellow Bin',
-      examples: 'Newspapers, notebooks, envelopes, dry cardboard.',
-    ),
-    (
-      name: 'E-Waste',
-      binLabel: 'Red Safe Bin',
-      examples: 'Batteries, chargers, bulbs, small broken electronics.',
-    ),
-    (
-      name: 'General',
-      binLabel: 'Dry Waste Bin',
-      examples: 'Tissues, wrappers, non-recyclable everyday items.',
+      name: 'Hazardous Waste',
+      binLabel: 'Red Bin • Handle Safely',
+      description: 'Toxic, chemical, or electrical waste needing special disposal.',
+      examples: ['Batteries', 'LED bulbs', 'Chargers', 'Expired medicines'],
+      color: Color(0xFFC43737),
     ),
   ];
 
@@ -54,54 +50,99 @@ class CategoriesScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: GridView.builder(
+      body: ListView.separated(
         padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 0.88,
-        ),
-        itemCount: _categories.length,
+        itemCount: _mainCategories.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 14),
         itemBuilder: (context, index) {
-          final category = _categories[index];
+          final category = _mainCategories[index];
           return Card(
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
               onTap: onOpenBins,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    WasteIconBadge(wasteType: category.name, size: 48),
-                    const SizedBox(height: 14),
-                    Text(
-                      category.name,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.darkText,
-                          ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      category.binLabel,
-                      style: const TextStyle(
-                        color: AppTheme.primaryGreen,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: Text(
-                        category.examples,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.mutedText,
-                          height: 1.35,
+                    Row(
+                      children: [
+                        WasteIconBadge(
+                          wasteType: category.name,
+                          size: 52,
+                          color: category.color,
                         ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                category.name,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      color: AppTheme.darkText,
+                                    ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                category.binLabel,
+                                style: TextStyle(
+                                  color: category.color,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: category.color,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      category.description,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.mutedText,
+                        height: 1.4,
                       ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: category.examples
+                          .map(
+                            (example) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: category.color.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: category.color.withValues(alpha: 0.25),
+                                ),
+                              ),
+                              child: Text(
+                                example,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: category.color,
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
                     ),
                   ],
                 ),

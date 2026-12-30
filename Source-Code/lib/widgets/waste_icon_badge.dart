@@ -4,16 +4,42 @@ import '../theme/app_theme.dart';
 
 IconData wasteTypeIcon(String wasteType) {
   switch (wasteType.toLowerCase()) {
-    case 'plastic':
-      return Icons.recycling;
+    case 'wet waste':
+    case 'wet':
     case 'organic':
       return Icons.compost;
+    case 'dry waste':
+    case 'dry':
+    case 'plastic':
+      return Icons.recycling;
     case 'paper':
       return Icons.description_outlined;
+    case 'hazardous waste':
+    case 'hazardous':
     case 'e-waste':
-      return Icons.devices_other_outlined;
+      return Icons.warning_amber_rounded;
     default:
       return Icons.delete_outline;
+  }
+}
+
+Color wasteCategoryColor(String category) {
+  switch (category.toLowerCase()) {
+    case 'wet waste':
+    case 'wet':
+    case 'organic':
+      return AppTheme.primaryGreen;
+    case 'dry waste':
+    case 'dry':
+    case 'plastic':
+    case 'paper':
+      return const Color(0xFF1D6FA5);
+    case 'hazardous waste':
+    case 'hazardous':
+    case 'e-waste':
+      return const Color(0xFFC43737);
+    default:
+      return AppTheme.primaryGreen;
   }
 }
 
@@ -45,24 +71,27 @@ class WasteIconBadge extends StatelessWidget {
     super.key,
     required this.wasteType,
     this.size = 44,
+    this.color,
   });
 
   final String wasteType;
   final double size;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final tint = color ?? AppTheme.primaryGreen;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppTheme.softMint,
+        color: tint.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.borderGreen),
+        border: Border.all(color: tint.withValues(alpha: 0.28)),
       ),
       child: Icon(
         wasteTypeIcon(wasteType),
-        color: AppTheme.primaryGreen,
+        color: tint,
         size: size * 0.52,
       ),
     );

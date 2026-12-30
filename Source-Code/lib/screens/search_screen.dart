@@ -26,12 +26,13 @@ class _SearchScreenState extends State<SearchScreen> {
   String _query = '';
 
   static const _quickTags = [
+    'Wet Waste',
+    'Dry Waste',
+    'Hazardous Waste',
     'Paper',
     'Plastic',
     'Food',
     'Batteries',
-    'Organic',
-    'E-Waste',
   ];
 
   @override
@@ -55,7 +56,11 @@ class _SearchScreenState extends State<SearchScreen> {
           children: [
             Row(
               children: [
-                WasteIconBadge(wasteType: item.category, size: 52),
+                WasteIconBadge(
+                  wasteType: item.mainCategory,
+                  size: 52,
+                  color: wasteCategoryColor(item.mainCategory),
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -73,9 +78,9 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${item.category} • ${item.binName}',
-                        style: const TextStyle(
-                          color: AppTheme.primaryGreen,
+                        '${item.mainCategory} • ${item.binName}',
+                        style: TextStyle(
+                          color: wasteCategoryColor(item.mainCategory),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -127,20 +132,8 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Color _tagColor(String tag, ColorScheme colors) {
-    switch (tag) {
-      case 'Hazardous':
-        return colors.error;
-      case 'General Waste':
-        return const Color(0xFFD98218);
-      default:
-        return AppTheme.primaryGreen;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final normalized = _query.trim().toLowerCase();
 
     final matchingItems = normalized.isEmpty
@@ -244,11 +237,14 @@ class _SearchScreenState extends State<SearchScreen> {
             )
           else
             ...matchingItems.map((item) {
-              final badgeColor = _tagColor(item.disposalTag, colors);
+              final badgeColor = wasteCategoryColor(item.mainCategory);
               return Card(
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
-                  leading: WasteIconBadge(wasteType: item.category),
+                  leading: WasteIconBadge(
+                    wasteType: item.mainCategory,
+                    color: badgeColor,
+                  ),
                   title: Text(
                     item.name,
                     style: const TextStyle(
@@ -257,7 +253,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                   ),
                   subtitle: Text(
-                    '${item.binName} • ${item.category}',
+                    '${item.binName} • ${item.mainCategory}',
                     style: const TextStyle(color: AppTheme.mutedText),
                   ),
                   trailing: Container(

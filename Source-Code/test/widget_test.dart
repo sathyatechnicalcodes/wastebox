@@ -66,6 +66,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Food Scraps & Leftovers'), findsOneWidget);
 
+    await tester.tap(find.text('Categories'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wet Waste'), findsOneWidget);
+    expect(find.text('Dry Waste'), findsOneWidget);
+    expect(find.text('Hazardous Waste'), findsOneWidget);
+
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
     expect(find.text('Eco Quiz'), findsOneWidget);
