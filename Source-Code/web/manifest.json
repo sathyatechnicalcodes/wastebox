@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "WasteBox",
+    "short_name": "WasteBox",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#1B7F4B",
+    "theme_color": "#1B7F4B",
+    "description": "WasteBox smart waste tracking and recycling app.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

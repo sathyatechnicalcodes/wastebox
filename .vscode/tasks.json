@@ -1,0 +1,79 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Backend: Install Dependencies",
+      "type": "shell",
+      "command": "npm install",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: Start Dev Server (Node.js)",
+      "type": "shell",
+      "command": "npm run dev",
+      "dependsOn": "Backend: Install Dependencies",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Web Admin: Install Dependencies",
+      "type": "shell",
+      "command": "npm install",
+      "options": {
+        "cwd": "${workspaceFolder}/web-admin"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Web Admin: Start Dev Server (React.js)",
+      "type": "shell",
+      "command": "npm run dev",
+      "dependsOn": "Web Admin: Install Dependencies",
+      "options": {
+        "cwd": "${workspaceFolder}/web-admin"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Flutter: Run Web App",
+      "type": "shell",
+      "command": "flutter run -d chrome --web-port=8080",
+      "options": {
+        "cwd": "${workspaceFolder}/Source-Code"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Flutter: Analyze",
+      "type": "shell",
+      "command": "flutter analyze",
+      "options": {
+        "cwd": "${workspaceFolder}/Source-Code"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Flutter: Test",
+      "type": "shell",
+      "command": "flutter test",
+      "dependsOn": "Flutter: Analyze",
+      "options": {
+        "cwd": "${workspaceFolder}/Source-Code"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Full Web Stack (Backend + React)",
+      "dependsOn": [
+        "Backend: Start Dev Server (Node.js)",
+        "Web Admin: Start Dev Server (React.js)"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

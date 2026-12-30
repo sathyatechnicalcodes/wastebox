@@ -1,1 +1,122 @@
-# Common-Template
+# WasteBox
+
+Clean, simple full-stack smart waste tracking and recycling application built with **Flutter / Dart**, **React.js**, and **Node.js**.
+
+## UI Preview
+
+![WasteBox Mobile Home Mockup](assets/screenshots/02-wastebox-home-mockup.jpg)
+
+*(Illustrative green-and-white design preview. The Flutter app computes live totals from its data store.)*
+
+## Features
+
+### Flutter & Dart Mobile / Web App (`Source-Code/`)
+- **Splash Screen**: Clean green-and-white intro screen featuring the **WasteBox** logo, application name, waste-category icons, and a **Get Started** button.
+- **Green & White Material 3 Design**: Pure white surfaces (`#FFFFFF`), eco-green primary (`#1E8449`), soft mint tints (`#ECF8F0`), and hairline green borders (`#D4EBD9`).
+- **Home Dashboard**: WasteBox status banner, quick actions (**Report waste** / **View bins**), waste-category icon tiles (**Organic**, **Plastic**, **Paper**, **E-Waste**), and a 2×2 overview grid.
+- **Smart Bins Screen**: Filter bins by status (`All`, `Empty`, `Half`, `Full`), inspect fill levels, and mark bins empty.
+- **Report Waste Screen**: Icon-labeled waste-type chips, fill-level slider, optional pickup request toggle, and local persistence.
+- **Segregation Guide**: Quick visual reference for sorting Organic, Plastic, Paper, and E-Waste.
+
+### Node.js + Express Backend (`backend/`)
+- REST API backed by a local JSON file (`backend/data/db.json`) so no external database setup is needed.
+- Endpoints for smart bins, pickup requests, summary statistics, and health checks.
+
+### React.js + Vite Web Admin (`web-admin/`)
+- Responsive green-themed admin dashboard connected to the Node.js API via Vite `/api` proxy.
+- View summary stats, filter/empty/delete bins, request pickups, add new smart bins, and mark pickups completed.
+
+## Project Structure
+
+```text
+wastebox/
+├── .vscode/          # VS Code settings, recommended extensions, tasks, and launch configs
+├── Source-Code/      # Flutter & Dart app (Android + Web)
+│   └── lib/
+│       ├── core/     # API endpoint constants (api_config.dart)
+│       ├── models/   # WasteBin & PickupRequest models
+│       ├── screens/  # Splash, Dashboard, Bins, Report, Guide screens
+│       ├── services/ # Local persistence service (shared_preferences)
+│       ├── theme/    # Green & white Material 3 AppTheme
+│       └── widgets/  # WasteBoxLogo, WasteIconBadge, StatCard, BinCard
+├── backend/          # Node.js + Express REST API
+│   ├── data/         # JSON seed & persistent data store (db.json)
+│   └── src/          # Server, config, store helper, and route handlers
+├── web-admin/        # React.js + Vite web admin dashboard
+│   └── src/          # App, API wrapper, styles, and dashboard components
+├── assets/           # Screenshots and UI design previews
+├── apk/              # Release APKs
+└── setup/            # Template setup scripts and workflow docs
+```
+
+## Prerequisites
+
+Make sure these tools are installed and available on your `PATH`:
+
+- **Node.js** (v18+ recommended, includes `npm`)
+- **Flutter SDK** (includes **Dart**)
+- **VS Code** with the recommended extensions (`.vscode/extensions.json`)
+
+## Quick Start
+
+### 1. Start the Node.js Backend API
+
+```powershell
+cd backend
+npm install
+npm run dev
+```
+
+Runs at `http://localhost:5000` (health check: `http://localhost:5000/api/health`).
+
+### 2. Start the React.js Web Admin Dashboard
+
+Open a second terminal:
+
+```powershell
+cd web-admin
+npm install
+npm run dev
+```
+
+Runs at `http://localhost:5173` and proxies `/api` requests to `http://localhost:5000`.
+
+### 3. Run the Flutter / Dart App
+
+Open a third terminal:
+
+```powershell
+cd Source-Code
+flutter pub get
+flutter run -d chrome --web-port=8080
+```
+
+For Android devices/emulators, run `flutter run` inside `Source-Code/`.
+
+> **Note:** The Flutter app currently stores bins and pickup requests locally via `shared_preferences` so it works offline out of the box without adding extra packages. REST endpoint constants matching `backend/` are defined in `Source-Code/lib/core/api_config.dart`; run `flutter pub add http` when you are ready to connect live HTTP sync.
+
+## Backend API Endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/health` | Health check |
+| `GET` | `/api/stats` | Summary metrics (total/full bins, avg fill, pickups, recyclables) |
+| `GET` | `/api/bins` | List bins (`?status=Full&wasteType=Plastic`) |
+| `POST` | `/api/bins` | Create a smart bin |
+| `PATCH` | `/api/bins/:id` | Update bin details or fill level |
+| `DELETE` | `/api/bins/:id` | Delete a smart bin |
+| `GET` | `/api/pickups` | List pickup requests |
+| `POST` | `/api/pickups` | Create a pickup request |
+| `PATCH` | `/api/pickups/:id` | Update pickup status |
+| `DELETE` | `/api/pickups/:id` | Delete a pickup request |
+
+## VS Code Setup
+
+Open this folder in VS Code (`code .`):
+
+- **Terminal → Run Task...** to install/start the backend, React dashboard, Flutter web app, or analyzer/tests (`.vscode/tasks.json`).
+- **Run and Debug (`F5`)** to launch the Node.js backend or Flutter app (`.vscode/launch.json`).
+
+## Notes
+
+- Static validation was performed on all JSON configuration files. `node`, `npm`, `flutter`, and `dart` were not installed on the generation machine, so run `npm install`, `flutter pub get`, `flutter analyze`, and `flutter test` locally after installing the SDKs.

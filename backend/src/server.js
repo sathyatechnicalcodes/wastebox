@@ -1,0 +1,32 @@
+const express = require('express');
+const cors = require('cors');
+const { port, corsOrigin } = require('./config');
+const binsRouter = require('./routes/bins.routes');
+const pickupsRouter = require('./routes/pickups.routes');
+const statsRouter = require('./routes/stats.routes');
+
+const app = express();
+
+app.use(cors({ origin: corsOrigin === '*' ? true : corsOrigin }));
+app.use(express.json());
+
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', service: 'wastebox-backend', timestamp: new Date().toISOString() });
+});
+
+app.use('/api/bins', binsRouter);
+app.use('/api/pickups', pickupsRouter);
+app.use('/api/stats', statsRouter);
+
+app.use((req, res) => {
+  res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` });
+});
+
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+app.listen(port, () => {
+  console.log(`WasteBox API running at http://localhost:${port}`);
+});

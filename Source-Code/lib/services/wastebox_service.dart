@@ -1,0 +1,120 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/waste_bin.dart';
+
+class WasteBoxService {
+  static const _binsKey = 'wastebox_bins_v1';
+  static const _pickupsKey = 'wastebox_pickups_v1';
+
+  static List<WasteBin> seedBins() => [
+        WasteBin(
+          id: 'bin-101',
+          name: 'Main Gate Bin',
+          location: 'North Entrance',
+          wasteType: 'General',
+          fillLevel: 82,
+          capacityKg: 50,
+          lastUpdated: DateTime(2026, 12, 30, 9, 30),
+        ),
+        WasteBin(
+          id: 'bin-102',
+          name: 'Cafeteria Organic',
+          location: 'Food Court',
+          wasteType: 'Organic',
+          fillLevel: 45,
+          capacityKg: 40,
+          lastUpdated: DateTime(2026, 12, 30, 9, 45),
+        ),
+        WasteBin(
+          id: 'bin-103',
+          name: 'Block A Plastic',
+          location: 'Academic Block A',
+          wasteType: 'Plastic',
+          fillLevel: 91,
+          capacityKg: 35,
+          lastUpdated: DateTime(2026, 12, 30, 10, 15),
+        ),
+        WasteBin(
+          id: 'bin-104',
+          name: 'Library Paper',
+          location: 'Central Library',
+          wasteType: 'Paper',
+          fillLevel: 20,
+          capacityKg: 30,
+          lastUpdated: DateTime(2026, 12, 30, 10, 40),
+        ),
+      ];
+
+  static List<PickupRequest> seedPickups() => [
+        PickupRequest(
+          id: 'pk-201',
+          location: 'Academic Block A',
+          wasteType: 'Plastic',
+          status: 'pending',
+          notes: 'Almost overflowing near the stairs.',
+          requestedAt: DateTime(2026, 12, 30, 10, 20),
+        ),
+        PickupRequest(
+          id: 'pk-202',
+          location: 'North Entrance',
+          wasteType: 'General',
+          status: 'scheduled',
+          notes: 'Afternoon collection round.',
+          requestedAt: DateTime(2026, 12, 30, 9, 50),
+        ),
+      ];
+
+  Future<List<WasteBin>> loadBins() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_binsKey);
+      if (raw == null || raw.isEmpty) {
+        return seedBins();
+      }
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .map((item) => WasteBin.fromJson(item as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return seedBins();
+    }
+  }
+
+  Future<void> saveBins(List<WasteBin> bins) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = jsonEncode(bins.map((b) => b.toJson()).toList());
+      await prefs.setString(_binsKey, encoded);
+    } catch (_) {
+      // Ignore storage write errors in restricted environments.
+    }
+  }
+
+  Future<List<PickupRequest>> loadPickups() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_pickupsKey);
+      if (raw == null || raw.isEmpty) {
+        return seedPickups();
+      }
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .map((item) => PickupRequest.fromJson(item as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return seedPickups();
+    }
+  }
+
+  Future<void> savePickups(List<PickupRequest> pickups) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = jsonEncode(pickups.map((p) => p.toJson()).toList());
+      await prefs.setString(_pickupsKey, encoded);
+    } catch (_) {
+      // Ignore storage write errors in restricted environments.
+    }
+  }
+}
