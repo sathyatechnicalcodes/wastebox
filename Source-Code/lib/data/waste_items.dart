@@ -5,6 +5,7 @@ class WasteItemInfo {
     required this.mainCategory,
     required this.binName,
     required this.disposalTag,
+    required this.description,
     required this.tip,
     required this.keywords,
   });
@@ -14,6 +15,7 @@ class WasteItemInfo {
   final String mainCategory;
   final String binName;
   final String disposalTag;
+  final String description;
   final String tip;
   final List<String> keywords;
 
@@ -25,46 +27,84 @@ class WasteItemInfo {
         mainCategory.toLowerCase().contains(q) ||
         binName.toLowerCase().contains(q) ||
         disposalTag.toLowerCase().contains(q) ||
+        description.toLowerCase().contains(q) ||
         tip.toLowerCase().contains(q) ||
         keywords.any((k) => k.toLowerCase().contains(q));
   }
 }
 
+List<WasteItemInfo> wasteItemsForCategory(String mainCategory) =>
+    kWasteItemsCatalog
+        .where((item) => item.mainCategory == mainCategory)
+        .toList();
+
 const List<WasteItemInfo> kWasteItemsCatalog = [
+  // Wet Waste (Green Bin)
   WasteItemInfo(
-    name: 'Food Scraps & Leftovers',
+    name: 'Vegetable Peels',
     category: 'Organic',
     mainCategory: 'Wet Waste',
     binName: 'Green Bin',
-    disposalTag: 'Wet Waste',
-    tip: 'Put cooked and raw food waste in the green bin for composting.',
-    keywords: ['food', 'leftovers', 'kitchen', 'meal', 'rice', 'scraps', 'wet'],
+    disposalTag: 'Compostable',
+    description:
+        'Skins, stalks, and trimmings from potatoes, carrots, onions, and greens.',
+    tip: 'Great for composting — breaks down naturally into rich soil.',
+    keywords: ['vegetable', 'veggie', 'peels', 'food', 'kitchen', 'wet', 'green'],
   ),
   WasteItemInfo(
-    name: 'Fruit & Vegetable Peels',
+    name: 'Fruit Waste',
     category: 'Organic',
     mainCategory: 'Wet Waste',
     binName: 'Green Bin',
-    disposalTag: 'Wet Waste',
-    tip: 'Great for home compost — remove any plastic produce stickers first.',
-    keywords: ['food', 'fruit', 'vegetable', 'peel', 'banana', 'compost', 'wet'],
+    disposalTag: 'Compostable',
+    description:
+        'Banana peels, apple cores, mango skins, and spoiled fruit pieces.',
+    tip: 'Remove any plastic fruit stickers before dropping into the green bin.',
+    keywords: ['fruit', 'peel', 'banana', 'apple', 'mango', 'food', 'wet'],
+  ),
+  WasteItemInfo(
+    name: 'Leftover Food',
+    category: 'Organic',
+    mainCategory: 'Wet Waste',
+    binName: 'Green Bin',
+    disposalTag: 'Compostable',
+    description:
+        'Cooked rice, bread, curry, pasta, and unfinished meals from the kitchen.',
+    tip: 'Keep leftover food out of plastic bags and separate from dry waste.',
+    keywords: ['leftover', 'food', 'rice', 'bread', 'meal', 'scraps', 'wet'],
   ),
   WasteItemInfo(
     name: 'Coffee Grounds & Tea Leaves',
     category: 'Organic',
     mainCategory: 'Wet Waste',
     binName: 'Green Bin',
-    disposalTag: 'Wet Waste',
+    disposalTag: 'Compostable',
+    description:
+        'Used coffee grounds, loose tea leaves, and biodegradable filter waste.',
     tip: 'Remove staples or synthetic tea bags before composting.',
-    keywords: ['food', 'coffee', 'tea', 'grounds', 'organic', 'leaves', 'wet'],
+    keywords: ['coffee', 'tea', 'grounds', 'leaves', 'organic', 'wet'],
   ),
+  WasteItemInfo(
+    name: 'Garden Leaves & Flowers',
+    category: 'Organic',
+    mainCategory: 'Wet Waste',
+    binName: 'Green Bin',
+    disposalTag: 'Compostable',
+    description:
+        'Fallen leaves, small plant trimmings, grass clippings, and dried flowers.',
+    tip: 'Mix dry leaves with wet kitchen waste for balanced compost.',
+    keywords: ['garden', 'leaves', 'flowers', 'plant', 'grass', 'wet'],
+  ),
+
+  // Dry Waste (Blue Bin)
   WasteItemInfo(
     name: 'Paper & Notebooks',
     category: 'Paper',
     mainCategory: 'Dry Waste',
     binName: 'Blue Bin',
-    disposalTag: 'Dry Waste',
-    tip: 'Keep paper clean and dry. Remove metal spirals or plastic covers first.',
+    disposalTag: 'Recyclable',
+    description: 'Clean writing sheets, envelopes, old notes, and office paper.',
+    tip: 'Keep paper dry and remove metal spirals or plastic covers first.',
     keywords: ['paper', 'notebook', 'office', 'pages', 'sheets', 'dry'],
   ),
   WasteItemInfo(
@@ -72,8 +112,9 @@ const List<WasteItemInfo> kWasteItemsCatalog = [
     category: 'Paper',
     mainCategory: 'Dry Waste',
     binName: 'Blue Bin',
-    disposalTag: 'Dry Waste',
-    tip: 'Bundle dry newspapers together and avoid mixing with wet food waste.',
+    disposalTag: 'Recyclable',
+    description: 'Daily newspapers, flyers, catalogs, and dry printed magazines.',
+    tip: 'Bundle dry newspapers together away from wet food waste.',
     keywords: ['paper', 'newspaper', 'magazine', 'pamphlet', 'print', 'dry'],
   ),
   WasteItemInfo(
@@ -81,8 +122,9 @@ const List<WasteItemInfo> kWasteItemsCatalog = [
     category: 'Paper',
     mainCategory: 'Dry Waste',
     binName: 'Blue Bin',
-    disposalTag: 'Dry Waste',
-    tip: 'Flatten boxes to save space. Avoid recycling grease-soaked pizza boxes.',
+    disposalTag: 'Recyclable',
+    description: 'Delivery cartons, shoe boxes, and clean packaging cardboard.',
+    tip: 'Flatten boxes to save space; avoid grease-soaked pizza boxes.',
     keywords: ['paper', 'cardboard', 'carton', 'box', 'packaging', 'dry'],
   ),
   WasteItemInfo(
@@ -90,8 +132,9 @@ const List<WasteItemInfo> kWasteItemsCatalog = [
     category: 'Plastic',
     mainCategory: 'Dry Waste',
     binName: 'Blue Bin',
-    disposalTag: 'Dry Waste',
-    tip: 'Empty, rinse, and crush bottles before dropping them into the blue bin.',
+    disposalTag: 'Recyclable',
+    description: 'Empty water, juice, and soft-drink PET bottles.',
+    tip: 'Rinse and crush bottles before dropping them into the blue bin.',
     keywords: ['plastic', 'bottle', 'pet', 'water', 'drink', 'soda', 'dry'],
   ),
   WasteItemInfo(
@@ -99,7 +142,8 @@ const List<WasteItemInfo> kWasteItemsCatalog = [
     category: 'Plastic',
     mainCategory: 'Dry Waste',
     binName: 'Blue Bin',
-    disposalTag: 'Dry Waste',
+    disposalTag: 'Recyclable',
+    description: 'Rigid takeaway boxes, yogurt tubs, and clean plastic jars.',
     tip: 'Wash out leftover oil or sauce so the plastic can be recycled.',
     keywords: ['plastic', 'container', 'tub', 'box', 'takeaway', 'jar', 'dry'],
   ),
@@ -108,27 +152,22 @@ const List<WasteItemInfo> kWasteItemsCatalog = [
     category: 'Plastic',
     mainCategory: 'Dry Waste',
     binName: 'Blue Bin',
-    disposalTag: 'Dry Waste',
-    tip: 'Rinse cans thoroughly before recycling them with dry containers.',
+    disposalTag: 'Recyclable',
+    description: 'Soda cans, food tins, and clean dry metal containers.',
+    tip: 'Rinse cans thoroughly before recycling with dry waste.',
     keywords: ['can', 'tin', 'aluminum', 'metal', 'drink', 'recycle', 'dry'],
   ),
-  WasteItemInfo(
-    name: 'Used Tissues & Snack Wrappers',
-    category: 'General',
-    mainCategory: 'Dry Waste',
-    binName: 'Blue Bin',
-    disposalTag: 'Dry Waste',
-    tip: 'Keep dry non-recyclable wrappers separated from wet compostable waste.',
-    keywords: ['tissue', 'napkin', 'wrapper', 'chips', 'packet', 'dry'],
-  ),
+
+  // Hazardous Waste (Red Bin)
   WasteItemInfo(
     name: 'AA / AAA Batteries',
     category: 'E-Waste',
     mainCategory: 'Hazardous Waste',
     binName: 'Red Bin',
     disposalTag: 'Hazardous',
-    tip: 'Never throw batteries in regular trash. Tape terminals and use hazardous drop-off.',
-    keywords: ['batteries', 'battery', 'aa', 'aaa', 'cell', 'alkaline', 'hazardous'],
+    description: 'Used household alkaline and rechargeable batteries.',
+    tip: 'Never throw batteries in regular trash; tape ends and use red bin drop-off.',
+    keywords: ['batteries', 'battery', 'aa', 'aaa', 'cell', 'hazardous'],
   ),
   WasteItemInfo(
     name: 'Phone Batteries & Chargers',
@@ -136,8 +175,9 @@ const List<WasteItemInfo> kWasteItemsCatalog = [
     mainCategory: 'Hazardous Waste',
     binName: 'Red Bin',
     disposalTag: 'Hazardous',
-    tip: 'Lithium batteries can catch fire if crushed. Use the red hazardous bin.',
-    keywords: ['batteries', 'battery', 'phone', 'lithium', 'charger', 'wire', 'hazardous'],
+    description: 'Old lithium phone batteries, damaged cables, and power adapters.',
+    tip: 'Lithium batteries can catch fire if crushed; handle carefully.',
+    keywords: ['batteries', 'battery', 'phone', 'lithium', 'charger', 'hazardous'],
   ),
   WasteItemInfo(
     name: 'LED Bulbs & Small Electronics',
@@ -145,8 +185,9 @@ const List<WasteItemInfo> kWasteItemsCatalog = [
     mainCategory: 'Hazardous Waste',
     binName: 'Red Bin',
     disposalTag: 'Hazardous',
-    tip: 'Handle bulbs carefully so they do not break; dispose as hazardous e-waste.',
-    keywords: ['bulb', 'led', 'lamp', 'electronics', 'earphones', 'gadget', 'hazardous'],
+    description: 'Burnt-out LED/CFL bulbs, broken earphones, and small gadgets.',
+    tip: 'Wrap fragile bulbs safely before placing in hazardous e-waste.',
+    keywords: ['bulb', 'led', 'lamp', 'electronics', 'earphones', 'hazardous'],
   ),
   WasteItemInfo(
     name: 'Expired Medicines & Chemicals',
@@ -154,7 +195,8 @@ const List<WasteItemInfo> kWasteItemsCatalog = [
     mainCategory: 'Hazardous Waste',
     binName: 'Red Bin',
     disposalTag: 'Hazardous',
-    tip: 'Keep medicines, paint, and cleaners sealed and away from regular bins.',
+    description: 'Outdated tablets, syrups, paint tins, and strong cleaners.',
+    tip: 'Keep containers tightly sealed and separate from wet and dry waste.',
     keywords: ['medicine', 'chemical', 'paint', 'cleaner', 'spray', 'hazardous'],
   ),
 ];

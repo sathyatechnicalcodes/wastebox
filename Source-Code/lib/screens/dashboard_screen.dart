@@ -4,6 +4,7 @@ import '../models/waste_bin.dart';
 import '../theme/app_theme.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/waste_icon_badge.dart';
+import 'category_detail_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -344,7 +345,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(16),
-                          onTap: widget.onViewBinsTap,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => CategoryDetailScreen(
+                                categoryName: category.$1,
+                                binLabel: category.$2,
+                                description: category.$1 == 'Wet Waste'
+                                    ? 'Biodegradable organic waste from kitchens and gardens.'
+                                    : category.$1 == 'Dry Waste'
+                                        ? 'Clean, moisture-free waste suitable for recycling or recovery.'
+                                        : 'Toxic, chemical, or electrical waste needing special disposal.',
+                                accentColor: category.$4,
+                              ),
+                            ),
+                          ),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               vertical: 14,

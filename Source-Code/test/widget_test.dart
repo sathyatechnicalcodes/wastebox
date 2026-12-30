@@ -64,13 +64,22 @@ void main() {
       'food',
     );
     await tester.pumpAndSettle();
-    expect(find.text('Food Scraps & Leftovers'), findsOneWidget);
+    expect(find.text('Leftover Food'), findsOneWidget);
 
     await tester.tap(find.text('Categories'));
     await tester.pumpAndSettle();
     expect(find.text('Wet Waste'), findsOneWidget);
     expect(find.text('Dry Waste'), findsOneWidget);
     expect(find.text('Hazardous Waste'), findsOneWidget);
+
+    // Tap Wet Waste to view items with simple descriptions
+    await tester.tap(find.text('Wet Waste'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vegetable Peels'), findsOneWidget);
+    expect(find.text('Fruit Waste'), findsOneWidget);
+    expect(find.text('Leftover Food'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();

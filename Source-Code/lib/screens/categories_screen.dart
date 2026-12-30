@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../widgets/waste_icon_badge.dart';
+import 'category_detail_screen.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({
@@ -18,7 +19,7 @@ class CategoriesScreen extends StatelessWidget {
       name: 'Wet Waste',
       binLabel: 'Green Bin • Compostable',
       description: 'Biodegradable organic waste from kitchens and gardens.',
-      examples: ['Food scraps', 'Fruit peels', 'Tea leaves', 'Garden waste'],
+      examples: ['Vegetable peels', 'Fruit waste', 'Leftover food', 'Tea leaves'],
       color: AppTheme.primaryGreen,
     ),
     (
@@ -37,12 +38,39 @@ class CategoriesScreen extends StatelessWidget {
     ),
   ];
 
+  void _openCategory(
+    BuildContext context,
+    ({
+      String name,
+      String binLabel,
+      String description,
+      List<String> examples,
+      Color color,
+    }) category,
+  ) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CategoryDetailScreen(
+          categoryName: category.name,
+          binLabel: category.binLabel,
+          description: category.description,
+          accentColor: category.color,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Waste Categories'),
         actions: [
+          TextButton.icon(
+            onPressed: onOpenBins,
+            icon: const Icon(Icons.delete_outline, size: 18),
+            label: const Text('Bins'),
+          ),
           TextButton.icon(
             onPressed: onOpenGuide,
             icon: const Icon(Icons.menu_book_outlined, size: 18),
@@ -59,7 +87,7 @@ class CategoriesScreen extends StatelessWidget {
           return Card(
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
-              onTap: onOpenBins,
+              onTap: () => _openCategory(context, category),
               child: Padding(
                 padding: const EdgeInsets.all(18),
                 child: Column(
@@ -143,6 +171,15 @@ class CategoriesScreen extends StatelessWidget {
                             ),
                           )
                           .toList(),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Tap to view items & simple descriptions',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: category.color,
+                      ),
                     ),
                   ],
                 ),

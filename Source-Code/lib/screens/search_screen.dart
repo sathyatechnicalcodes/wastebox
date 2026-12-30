@@ -89,7 +89,16 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
+            Text(
+              item.description,
+              style: const TextStyle(
+                color: AppTheme.darkText,
+                fontSize: 14,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -253,7 +262,9 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                   ),
                   subtitle: Text(
-                    '${item.binName} • ${item.mainCategory}',
+                    '${item.binName} • ${item.description}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: AppTheme.mutedText),
                   ),
                   trailing: Container(
