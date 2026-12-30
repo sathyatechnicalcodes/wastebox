@@ -38,6 +38,7 @@ Default URL: `http://localhost:5000` (`GET /api/health` shows `"database": "mong
 |---|---|---|
 | `POST` | `/api/auth/register` | Register a user (`name`, `email`, `password`, optional `confirmPassword`). Returns `{ user, token }`. |
 | `POST` | `/api/auth/login` | Login with `email` and `password`. Returns `{ user, token }`. |
+| `GET` | `/api/auth/users` | List registered users (sanitized, for admin dashboard) |
 | `GET` | `/api/auth/me` | Fetch current user via `Authorization: Bearer <token>`. |
 
 Passwords are salted and hashed with Node's built-in `crypto.scryptSync`.
@@ -47,6 +48,9 @@ Passwords are salted and hashed with Node's built-in `crypto.scryptSync`.
 |---|---|---|
 | `GET` | `/api/categories` | List `Wet Waste`, `Dry Waste`, and `Hazardous Waste` with item counts |
 | `GET` | `/api/categories/:id` | Get one category (`wet`, `dry`, `hazardous`) with its items |
+| `POST` | `/api/categories` | Create a new waste category |
+| `PATCH` | `/api/categories/:id` | Update a waste category |
+| `DELETE` | `/api/categories/:id` | Delete a waste category |
 
 ### Waste Items
 | Method | Path | Description |
@@ -54,11 +58,16 @@ Passwords are salted and hashed with Node's built-in `crypto.scryptSync`.
 | `GET` | `/api/items?q=paper&category=dry` | Search waste items by keyword or category |
 | `GET` | `/api/items/:id` | Get one waste item with disposal instructions & tip |
 | `POST` | `/api/items` | Add a new waste item |
+| `PATCH` | `/api/items/:id` | Update a waste item |
+| `DELETE` | `/api/items/:id` | Delete a waste item |
 
 ### Quizzes & Scores
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/api/quizzes` | List quiz questions & choices (without revealing answers) |
+| `GET` | `/api/quizzes` | List quiz questions & choices (`?includeAnswers=true` for admin) |
+| `POST` | `/api/quizzes` | Add a quiz question |
+| `PATCH` | `/api/quizzes/:id` | Update a quiz question |
+| `DELETE` | `/api/quizzes/:id` | Delete a quiz question |
 | `POST` | `/api/quizzes/submit` | Grade `{ answers: [{ questionId, selectedCategory }], userId? }`, return score & review, and save result |
 | `GET` | `/api/quizzes/results?userId=...` | List saved quiz results and summary (`completedQuizzes`, `bestScore`, `averagePercentage`) |
 

@@ -33,8 +33,8 @@ Clean, simple full-stack smart waste tracking and recycling application built wi
 - Built-in **Auth** (`/api/auth/register`, `/api/auth/login`, `/api/auth/me` with salted `scryptSync` password hashing), **Waste Categories** (`/api/categories`), searchable **Waste Items** (`/api/items`), **Quizzes & Score Grading** (`/api/quizzes`, `/api/quizzes/submit`, `/api/quizzes/results`), plus **Smart Bins**, **Pickups**, **Stats**, and **Health**.
 
 ### React.js + Vite Web Admin (`web-admin/`)
-- Responsive green-themed admin dashboard connected to the Node.js API via Vite `/api` proxy.
-- View summary stats, filter/empty/delete bins, request pickups, add new smart bins, and mark pickups completed.
+- Responsive green-and-white tabbed admin dashboard connected to the Node.js API via Vite `/api` proxy.
+- **Overview**, **Users** (view/search registered users), **Waste Items** (search, filter, add/edit/delete), **Categories** (add/edit/delete), **Quiz Questions** (add/edit/delete with correct answers), and **Bins & Pickups**.
 
 ## Project Structure
 
@@ -116,13 +116,22 @@ For Android devices/emulators, run `flutter run` inside `Source-Code/`.
 | `GET` | `/api/stats` | Summary metrics (total/full bins, avg fill, pickups, recyclables) |
 | `POST` | `/api/auth/register` | Register user (`name`, `email`, `password`, optional `confirmPassword`) |
 | `POST` | `/api/auth/login` | Login user (`email`, `password`) and return session token |
+| `GET` | `/api/auth/users` | List registered users (sanitized for admin) |
 | `GET` | `/api/auth/me` | Fetch authenticated user (`Authorization: Bearer <token>`) |
 | `GET` | `/api/categories` | List `Wet Waste`, `Dry Waste`, and `Hazardous Waste` |
 | `GET` | `/api/categories/:id` | Get category details and matching items (`wet`, `dry`, `hazardous`) |
+| `POST` | `/api/categories` | Add a new waste category |
+| `PATCH` | `/api/categories/:id` | Update a waste category |
+| `DELETE` | `/api/categories/:id` | Delete a waste category |
 | `GET` | `/api/items?q=&category=` | Search waste items catalog |
 | `GET` | `/api/items/:id` | Get item details and disposal instructions |
 | `POST` | `/api/items` | Add a new waste item |
-| `GET` | `/api/quizzes` | List waste-category quiz questions |
+| `PATCH` | `/api/items/:id` | Update a waste item |
+| `DELETE` | `/api/items/:id` | Delete a waste item |
+| `GET` | `/api/quizzes` | List waste-category quiz questions (`?includeAnswers=true` for admin) |
+| `POST` | `/api/quizzes` | Add a quiz question |
+| `PATCH` | `/api/quizzes/:id` | Update a quiz question |
+| `DELETE` | `/api/quizzes/:id` | Delete a quiz question |
 | `POST` | `/api/quizzes/submit` | Submit & grade quiz answers, returning score, review & saved result |
 | `GET` | `/api/quizzes/results` | Retrieve saved quiz scores and summary stats |
 | `GET` | `/api/bins` | List bins (`?status=Full&wasteType=Plastic`) |

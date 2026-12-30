@@ -168,4 +168,22 @@ router.get('/me', async (req, res, next) => {
   }
 });
 
+// GET /api/auth/users (sanitized list for admin dashboard)
+router.get('/users', async (_req, res, next) => {
+  try {
+    if (isMongoConnected()) {
+      const users = await User.find().sort({ createdAt: -1 }).lean();
+      return res.json(users.map(sanitizeUser));
+    }
+
+    const db = readDb();
+    const users = [...db.users]
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+      .map(sanitizeUser);
+    res.json(users);
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;

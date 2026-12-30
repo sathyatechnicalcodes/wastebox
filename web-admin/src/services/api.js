@@ -21,7 +21,38 @@ async function request(path, options = {}) {
 }
 
 export const wasteboxApi = {
+  getHealth: () => request('/health'),
   getStats: () => request('/stats'),
+
+  // Users
+  getUsers: () => request('/auth/users'),
+
+  // Waste Categories
+  getCategories: () => request('/categories'),
+  createCategory: (payload) =>
+    request('/categories', { method: 'POST', body: JSON.stringify(payload) }),
+  updateCategory: (id, patch) =>
+    request(`/categories/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+  deleteCategory: (id) => request(`/categories/${id}`, { method: 'DELETE' }),
+
+  // Waste Items
+  getItems: () => request('/items'),
+  createItem: (payload) =>
+    request('/items', { method: 'POST', body: JSON.stringify(payload) }),
+  updateItem: (id, patch) =>
+    request(`/items/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+  deleteItem: (id) => request(`/items/${id}`, { method: 'DELETE' }),
+
+  // Quiz Questions & Results
+  getQuizzes: () => request('/quizzes?includeAnswers=true'),
+  getQuizResults: () => request('/quizzes/results'),
+  createQuiz: (payload) =>
+    request('/quizzes', { method: 'POST', body: JSON.stringify(payload) }),
+  updateQuiz: (id, patch) =>
+    request(`/quizzes/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+  deleteQuiz: (id) => request(`/quizzes/${id}`, { method: 'DELETE' }),
+
+  // Smart Bins & Pickups
   getBins: () => request('/bins'),
   createBin: (bin) => request('/bins', { method: 'POST', body: JSON.stringify(bin) }),
   updateBin: (id, patch) =>

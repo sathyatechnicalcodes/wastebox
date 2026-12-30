@@ -24,16 +24,17 @@ function formatQuestion(doc, includeAnswer = false) {
   return base;
 }
 
-// GET /api/quizzes
-router.get('/', async (_req, res, next) => {
+// GET /api/quizzes?includeAnswers=true
+router.get('/', async (req, res, next) => {
   try {
+    const includeAnswers = String(req.query.includeAnswers || '') === 'true';
     if (isMongoConnected()) {
       const docs = await QuizQuestion.find().sort({ questionId: 1 }).lean();
-      return res.json(docs.map((q) => formatQuestion(q)));
+      return res.json(docs.map((q) => formatQuestion(q, includeAnswers)));
     }
 
     const db = readDb();
-    res.json(db.quizzes.map((q) => formatQuestion(q)));
+    res.json(db.quizzes.map((q) => formatQuestion(q, includeAnswers)));
   } catch (err) {
     next(err);
   }
@@ -165,6 +166,129 @@ router.get('/results', async (req, res, next) => {
       },
       results,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/quizzes
+router.post('/', async (req, res, next) => {
+  try {
+    const {
+      itemName,
+      question,
+      options = ['Wet Waste', 'Dry Waste', 'Hazardous Waste'],
+      correctCategory,
+      binName = '',
+      tip = '',
+    } = req.body || {};
+
+    if (!itemName || !question || !correctCategory) {
+      return res
+        .status(400)
+        .json({ error: 'itemName, question, and correctCategory are required' });
+    }
+
+    const derivedBin =
+      binName ||
+      (correctCategory === 'Wet Waste'
+        ? 'Green Bin'
+        : correctCategory === 'Dry Waste'
+          ? 'Blue Bin'
+          : 'Red Bin');
+
+    const payload = {
+      questionId: `q-${Date.now()}`,
+      itemName: String(itemName).trim(),
+      question: String(question).trim(),
+      options:
+        Array.isArray(options) && options.length >= 2
+          ? options.map((o) => String(o).trim()).filter(Boolean)
+          : ['Wet Waste', 'Dry Waste', 'Hazardous Waste'],
+      correctCategory: String(correctCategory).trim(),
+      binName: derivedBin,
+      tip: String(tip).trim(),
+    };
+
+    if (isMongoConnected()) {
+      const created = await QuizQuestion.create(payload);
+      return res.status(201).json(formatQuestion(created, true));
+    }
+
+    const db = readDb();
+    const { questionId, ...rest } = payload;
+    const doc = { id: questionId, ...rest };
+    db.quizzes.push(doc);
+    writeDb(db);
+    res.status(201).json(doc);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// PATCH /api/quizzes/:id
+router.patch('/:id', async (req, res, next) => {
+  try {
+    const { itemName, question, options, correctCategory, binName, tip } = req.body || {};
+    const patch = {
+      ...(itemName !== undefined ? { itemName: String(itemName).trim() } : {}),
+      ...(question !== undefined ? { question: String(question).trim() } : {}),
+      ...(Array.isArray(options) && options.length >= 2
+        ? { options: options.map((o) => String(o).trim()).filter(Boolean) }
+        : {}),
+      ...(correctCategory !== undefined
+        ? { correctCategory: String(correctCategory).trim() }
+        : {}),
+      ...(binName !== undefined ? { binName: String(binName).trim() } : {}),
+      ...(tip !== undefined ? { tip: String(tip).trim() } : {}),
+    };
+
+    if (isMongoConnected()) {
+      const updated = await QuizQuestion.findOneAndUpdate(
+        { questionId: req.params.id },
+        { $set: patch },
+        { new: true }
+      ).lean();
+      if (!updated) {
+        return res.status(404).json({ error: 'Quiz question not found' });
+      }
+      return res.json(formatQuestion(updated, true));
+    }
+
+    const db = readDb();
+    const index = db.quizzes.findIndex((q) => q.id === req.params.id);
+    if (index === -1) {
+      return res.status(404).json({ error: 'Quiz question not found' });
+    }
+    db.quizzes[index] = { ...db.quizzes[index], ...patch };
+    writeDb(db);
+    res.json(db.quizzes[index]);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/quizzes/:id
+router.delete('/:id', async (req, res, next) => {
+  try {
+    if (isMongoConnected()) {
+      const deleted = await QuizQuestion.findOneAndDelete({
+        questionId: req.params.id,
+      }).lean();
+      if (!deleted) {
+        return res.status(404).json({ error: 'Quiz question not found' });
+      }
+      return res.json({ deleted: true, id: req.params.id });
+    }
+
+    const db = readDb();
+    const index = db.quizzes.findIndex((q) => q.id === req.params.id);
+    if (index === -1) {
+      return res.status(404).json({ error: 'Quiz question not found' });
+    }
+    const [removed] = db.quizzes.splice(index, 1);
+    writeDb(db);
+    res.json({ deleted: true, id: removed.id });
   } catch (err) {
     next(err);
   }
