@@ -7,6 +7,16 @@ import '../models/waste_bin.dart';
 import 'http_transport_stub.dart'
     if (dart.library.io) 'http_transport_io.dart';
 
+class ApiException implements Exception {
+  const ApiException(this.message, {this.statusCode});
+
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() => message;
+}
+
 class AuthPayload {
   const AuthPayload({
     required this.userId,
@@ -50,7 +60,16 @@ class WasteBoxApiClient {
       body: body == null ? null : jsonEncode(body),
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception('HTTP ${response.statusCode}: ${response.body}');
+      String message = 'Request failed (HTTP ${response.statusCode})';
+      try {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map<String, dynamic> && decoded['error'] != null) {
+          message = decoded['error'].toString();
+        }
+      } catch (_) {
+        // Keep HTTP fallback error message.
+      }
+      throw ApiException(message, statusCode: response.statusCode);
     }
     if (response.body.isEmpty) return null;
     return jsonDecode(response.body);
@@ -117,6 +136,16 @@ class WasteBoxApiClient {
     return null;
   }
 
+  Future<void> logout() async {
+    try {
+      await _requestJson('POST', '/auth/logout');
+    } catch (_) {
+      // Clear local token even if server is unreachable.
+    } finally {
+      setAuthToken(null);
+    }
+  }
+
   Future<List<WasteBin>?> fetchBins() async {
     try {
       final data = await _requestJson('GET', ApiConfig.bins);
@@ -173,10 +202,9 @@ class WasteBoxApiClient {
 
   Future<List<WasteItemInfo>?> fetchWasteItems({String? query}) async {
     try {
-      final encodedQuery =
-          query != null && query.trim().isNotEmpty
-              ? '?q=${Uri.encodeQueryComponent(query.trim())}'
-              : '';
+      final encodedQuery = query != null && query.trim().isNotEmpty
+          ? '?q=${Uri.encodeQueryComponent(query.trim())}'
+          : '';
       final data = await _requestJson('GET', '${ApiConfig.items}$encodedQuery');
       if (data is List<dynamic>) {
         return data.map((raw) {
@@ -210,12 +238,25 @@ class WasteBoxApiClient {
     }
   }
 
+  Future<void> submitQuizAnswers({
+    required List<Map<String, String>> answers,
+    String? userId,
+  }) async {
+    try {
+      await _requestJson('POST', ApiConfig.quizSubmit, body: {
+        'answers': answers,
+        if (userId != null && userId.isNotEmpty) 'userId': userId,
+      });
+    } catch (_) {
+      // Local quiz history remains saved even if backend is offline.
+    }
+  }
+
   Future<List<QuizResult>?> fetchQuizResults({String? userId}) async {
     try {
-      final suffix =
-          userId != null && userId.isNotEmpty
-              ? '?userId=${Uri.encodeQueryComponent(userId)}'
-              : '';
+      final suffix = userId != null && userId.isNotEmpty
+          ? '?userId=${Uri.encodeQueryComponent(userId)}'
+          : '';
       final data =
           await _requestJson('GET', '${ApiConfig.quizResults}$suffix');
       if (data is Map<String, dynamic> && data['results'] is List<dynamic>) {
