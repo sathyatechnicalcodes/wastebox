@@ -1,8 +1,17 @@
 # Release APKs (`apk/`)
 
-Copy the compiled release APK into this folder after building with Flutter on a machine that has the **Flutter SDK** and **Android SDK** installed.
+Copy the compiled release APK into this folder after building with Flutter locally or downloading it from GitHub Actions.
 
-## Build & Run on Android Emulator
+## Option 1: Download Built APK from GitHub Actions (No Local Install Required)
+
+This repository includes `.github/workflows/build-apk.yml` which builds `wastebox-release.apk` automatically on every push to `Source-Code/` (or manually):
+
+1. Open **https://github.com/sathyatechnicalcodes/wastebox/actions**.
+2. Click **Build WasteBox Android APK** → select the latest green run (or click **Run workflow** to pass a custom HTTPS `api_base_url`).
+3. Scroll to **Artifacts** and download **`wastebox-release-apk`**.
+4. Unzip it and install **`wastebox-release.apk`** on your Android phone or emulator.
+
+## Option 2: Build & Run Locally on Android Emulator
 
 ```powershell
 # 1. Verify Flutter & Android toolchain
