@@ -40,7 +40,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Home dashboard greets user and renders bottom navigation
-    expect(find.text('Hi, Sathya'), findsOneWidget);
+    expect(find.text('Welcome, Sathya'), findsOneWidget);
+    expect(find.text('Waste Categories'), findsOneWidget);
+    expect(find.text('Quick Eco Quiz'), findsOneWidget);
+    expect(find.text('Daily Eco Tips'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Bins'), findsOneWidget);
     expect(find.text('Report'), findsOneWidget);

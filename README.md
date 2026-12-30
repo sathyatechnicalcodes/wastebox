@@ -16,7 +16,7 @@ Clean, simple full-stack smart waste tracking and recycling application built wi
 - **Login Screen**: Email and password inputs with validation, password visibility toggle, **Login** button, and **Sign Up** navigation link (demo-mode local validation).
 - **Sign Up Screen**: Dedicated registration screen with **Name**, **Email**, **Password**, and **Confirm Password** fields (including matching-password validation and visibility toggles). After sign up, the Home dashboard greets the user by name.
 - **Green & White Material 3 Design**: Pure white surfaces (`#FFFFFF`), eco-green primary (`#1E8449`), soft mint tints (`#ECF8F0`), and hairline green borders (`#D4EBD9`).
-- **Home Dashboard**: WasteBox status banner, quick actions (**Report waste** / **View bins**), waste-category icon tiles (**Organic**, **Plastic**, **Paper**, **E-Waste**), and a 2×2 overview grid.
+- **Home Dashboard**: Personalized **Welcome** message, green **WasteBox Message** status banner (with **Report waste** / **View bins** actions), live **Search bar**, scrollable **Waste Categories** (**Organic**, **Plastic**, **Paper**, **E-Waste**, **General**), interactive **Quick Eco Quiz** card, 2×2 overview metrics grid, and **Daily Eco Tips**.
 - **Smart Bins Screen**: Filter bins by status (`All`, `Empty`, `Half`, `Full`), inspect fill levels, and mark bins empty.
 - **Report Waste Screen**: Icon-labeled waste-type chips, fill-level slider, optional pickup request toggle, and local persistence.
 - **Segregation Guide**: Quick visual reference for sorting Organic, Plastic, Paper, and E-Waste.

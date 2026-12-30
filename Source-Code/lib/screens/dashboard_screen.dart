@@ -5,7 +5,7 @@ import '../theme/app_theme.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/waste_icon_badge.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
     required this.bins,
@@ -23,29 +23,136 @@ class DashboardScreen extends StatelessWidget {
   final String? userName;
   final String? userEmail;
 
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
   static const _wasteCategories = [
-    ('Organic', Icons.compost),
-    ('Plastic', Icons.recycling),
-    ('Paper', Icons.description_outlined),
-    ('E-Waste', Icons.devices_other_outlined),
+    ('Organic', 'Food & leaves', Icons.compost),
+    ('Plastic', 'Bottles & cans', Icons.recycling),
+    ('Paper', 'Books & cartons', Icons.description_outlined),
+    ('E-Waste', 'Batteries & wires', Icons.devices_other_outlined),
+    ('General', 'Dry residual', Icons.delete_outline),
   ];
+
+  static const _dailyTips = [
+    (
+      title: 'Rinse before recycling',
+      body: 'Clean plastic bottles and jars so they stay recyclable.',
+      icon: Icons.water_drop_outlined,
+    ),
+    (
+      title: 'Separate wet & dry waste',
+      body: 'Keep organic kitchen scraps out of paper and plastic bins.',
+      icon: Icons.eco_outlined,
+    ),
+    (
+      title: 'Drop e-waste safely',
+      body: 'Never throw batteries or chargers in general trash.',
+      icon: Icons.battery_charging_full_outlined,
+    ),
+  ];
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _openQuizDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Row(
+          children: [
+            Icon(Icons.quiz_outlined, color: AppTheme.primaryGreen),
+            SizedBox(width: 8),
+            Text(
+              'Daily Eco Quiz',
+              style: TextStyle(
+                color: AppTheme.darkText,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+        content: const Text(
+          'Which bin should a used AA battery go into?',
+          style: TextStyle(color: AppTheme.darkText, fontSize: 15),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Not quite — batteries belong in E-Waste.'),
+                ),
+              );
+            },
+            child: const Text('Organic Bin'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Correct! Always recycle batteries as E-Waste.'),
+                ),
+              );
+            },
+            child: const Text('E-Waste Bin'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final fullCount = bins.where((b) => b.status == 'Full').length;
-    final pendingPickups = pickups.where((p) => p.status != 'completed').length;
-    final recyclableKg = bins
+    final fullCount = widget.bins.where((b) => b.status == 'Full').length;
+    final pendingPickups =
+        widget.pickups.where((p) => p.status != 'completed').length;
+    final recyclableKg = widget.bins
         .where((b) =>
             b.wasteType == 'Plastic' ||
             b.wasteType == 'Paper' ||
             b.wasteType == 'E-Waste')
         .fold<int>(0, (sum, b) => sum + ((b.capacityKg * b.fillLevel) ~/ 100));
 
+    final greetingName =
+        (widget.userName != null && widget.userName!.trim().isNotEmpty)
+            ? widget.userName!.trim()
+            : 'Eco Hero';
+
+    final normalizedQuery = _query.trim().toLowerCase();
+    final filteredCategories = normalizedQuery.isEmpty
+        ? _wasteCategories
+        : _wasteCategories
+            .where((c) =>
+                c.$1.toLowerCase().contains(normalizedQuery) ||
+                c.$2.toLowerCase().contains(normalizedQuery))
+            .toList();
+    final filteredTips = normalizedQuery.isEmpty
+        ? _dailyTips
+        : _dailyTips
+            .where((t) =>
+                t.title.toLowerCase().contains(normalizedQuery) ||
+                t.body.toLowerCase().contains(normalizedQuery))
+            .toList();
+
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
         children: [
+          // Header with Welcome Message
           Row(
             children: [
               const WasteBoxLogo(size: 44),
@@ -55,18 +162,18 @@ class DashboardScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'WasteBox',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.darkText,
-                          ),
+                      'Welcome, $greetingName',
+                      style:
+                          Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.darkText,
+                              ),
                     ),
                     Text(
-                      (userName != null && userName!.isNotEmpty)
-                          ? 'Hi, $userName'
-                          : (userEmail != null && userEmail!.isNotEmpty)
-                              ? userEmail!
-                              : 'Clean & smart waste tracker',
+                      (widget.userEmail != null &&
+                              widget.userEmail!.isNotEmpty)
+                          ? widget.userEmail!
+                          : 'WasteBox • Clean & smart tracker',
                       style: Theme.of(context)
                           .textTheme
                           .bodySmall
@@ -90,12 +197,14 @@ class DashboardScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+
+          // Status Message Banner
           Container(
-            padding: const EdgeInsets.all(22),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: AppTheme.primaryGreen,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(22),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,20 +212,20 @@ class DashboardScreen extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
-                        Icons.delete_outline,
+                        Icons.campaign_outlined,
                         color: Colors.white,
-                        size: 20,
+                        size: 18,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     const Text(
-                      'WASTEBOX STATUS',
+                      'WASTEBOX MESSAGE',
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
@@ -126,50 +235,50 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 Text(
                   fullCount == 0
-                      ? 'Every bin is clean & ready'
-                      : '$fullCount bin(s) ready for pickup',
+                      ? 'Great job! Every bin is clean.'
+                      : '$fullCount bin(s) need pickup soon',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 22,
+                    fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 const Text(
-                  'Track fill levels, sort waste properly, and keep your campus green.',
+                  'Keep your campus clean by sorting waste and reporting full bins early.',
                   style: TextStyle(color: Colors.white70, fontSize: 13),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 14),
                 Wrap(
                   spacing: 10,
-                  runSpacing: 10,
+                  runSpacing: 8,
                   children: [
                     FilledButton.icon(
-                      onPressed: onReportTap,
+                      onPressed: widget.onReportTap,
                       style: FilledButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: AppTheme.primaryGreen,
                       ),
-                      icon: const Icon(Icons.add_circle_outline),
+                      icon: const Icon(Icons.add_circle_outline, size: 18),
                       label: const Text('Report waste'),
                     ),
                     OutlinedButton.icon(
-                      onPressed: onViewBinsTap,
+                      onPressed: widget.onViewBinsTap,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
                         side: const BorderSide(color: Colors.white70),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 14,
+                          horizontal: 16,
+                          vertical: 12,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      icon: const Icon(Icons.delete_outline),
+                      icon: const Icon(Icons.delete_outline, size: 18),
                       label: const Text('View bins'),
                     ),
                   ],
@@ -177,7 +286,36 @@ class DashboardScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+
+          // Search Bar
+          TextField(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _query = value),
+            decoration: InputDecoration(
+              hintText: 'Search waste categories or eco tips...',
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: AppTheme.primaryGreen,
+              ),
+              suffixIcon: _query.isNotEmpty
+                  ? IconButton(
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _query = '');
+                      },
+                      tooltip: 'Clear search',
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppTheme.mutedText,
+                      ),
+                    )
+                  : null,
+            ),
+          ),
           const SizedBox(height: 20),
+
+          // Waste Categories
           Text(
             'Waste Categories',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -185,45 +323,131 @@ class DashboardScreen extends StatelessWidget {
                   color: AppTheme.darkText,
                 ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: _wasteCategories
-                .map(
-                  (category) => Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        decoration: BoxDecoration(
-                          color: AppTheme.softMint,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppTheme.borderGreen),
-                        ),
-                        child: Column(
-                          children: [
-                            Icon(
-                              category.$2,
-                              color: AppTheme.primaryGreen,
-                              size: 24,
+          const SizedBox(height: 10),
+          if (filteredCategories.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'No matching waste categories found.',
+                style: TextStyle(color: AppTheme.mutedText),
+              ),
+            )
+          else
+            SizedBox(
+              height: 106,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: filteredCategories.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  final category = filteredCategories[index];
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: widget.onViewBinsTap,
+                    child: Container(
+                      width: 102,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppTheme.softMint,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppTheme.borderGreen),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            category.$3,
+                            color: AppTheme.primaryGreen,
+                            size: 26,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            category.$1,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.darkText,
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              category.$1,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.darkText,
-                              ),
+                          ),
+                          Text(
+                            category.$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: AppTheme.mutedText,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
+                  );
+                },
+              ),
+            ),
+          const SizedBox(height: 20),
+
+          // Quick Quiz & Quick Actions Card
+          Card(
+            color: AppTheme.softMint,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryGreen,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.quiz_outlined,
+                      color: Colors.white,
+                      size: 24,
+                    ),
                   ),
-                )
-                .toList(),
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Quick Eco Quiz',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.darkText,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Test your waste sorting skills in 10 seconds.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.mutedText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  FilledButton(
+                    onPressed: _openQuizDialog,
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                    ),
+                    child: const Text('Start'),
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 20),
+
+          // Today's Overview Metrics
           Text(
             'Today\'s Overview',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -231,7 +455,7 @@ class DashboardScreen extends StatelessWidget {
                   color: AppTheme.darkText,
                 ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           GridView.count(
             crossAxisCount: 2,
             crossAxisSpacing: 12,
@@ -242,7 +466,7 @@ class DashboardScreen extends StatelessWidget {
             children: [
               StatCard(
                 label: 'Total bins',
-                value: '${bins.length}',
+                value: '${widget.bins.length}',
                 icon: Icons.delete_outline,
               ),
               StatCard(
@@ -264,6 +488,62 @@ class DashboardScreen extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 20),
+
+          // Daily Tips
+          Text(
+            'Daily Eco Tips',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.darkText,
+                ),
+          ),
+          const SizedBox(height: 10),
+          if (filteredTips.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'No matching daily tips found.',
+                style: TextStyle(color: AppTheme.mutedText),
+              ),
+            )
+          else
+            ...filteredTips.map(
+              (tip) => Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                child: ListTile(
+                  leading: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: AppTheme.softMint,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.borderGreen),
+                    ),
+                    child: Icon(
+                      tip.icon,
+                      color: AppTheme.primaryGreen,
+                      size: 20,
+                    ),
+                  ),
+                  title: Text(
+                    tip.title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.darkText,
+                      fontSize: 14,
+                    ),
+                  ),
+                  subtitle: Text(
+                    tip.body,
+                    style: const TextStyle(
+                      color: AppTheme.mutedText,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
