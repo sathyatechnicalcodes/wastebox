@@ -52,6 +52,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Search WasteBox'), findsOneWidget);
 
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search paper, plastic, food, batteries...'),
+      'batteries',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('AA / AAA Batteries'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search paper, plastic, food, batteries...'),
+      'food',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Food Scraps & Leftovers'), findsOneWidget);
+
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
     expect(find.text('Eco Quiz'), findsOneWidget);

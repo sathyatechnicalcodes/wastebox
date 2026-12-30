@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/waste_items.dart';
 import '../models/waste_bin.dart';
 import '../theme/app_theme.dart';
 import '../widgets/waste_icon_badge.dart';
@@ -25,40 +26,12 @@ class _SearchScreenState extends State<SearchScreen> {
   String _query = '';
 
   static const _quickTags = [
-    'Organic',
-    'Plastic',
     'Paper',
+    'Plastic',
+    'Food',
+    'Batteries',
+    'Organic',
     'E-Waste',
-    'General',
-    'Full',
-  ];
-
-  static const _items = [
-    (
-      title: 'Organic Waste',
-      subtitle: 'Food scraps, peels, garden leaves — Green bin',
-      type: 'Organic',
-    ),
-    (
-      title: 'Plastic & Bottles',
-      subtitle: 'Clean PET bottles, jars, cans — Blue bin',
-      type: 'Plastic',
-    ),
-    (
-      title: 'Paper & Cardboard',
-      subtitle: 'Notebooks, newspapers, dry cartons — Yellow bin',
-      type: 'Paper',
-    ),
-    (
-      title: 'E-Waste & Batteries',
-      subtitle: 'Chargers, bulbs, old gadgets — Red bin',
-      type: 'E-Waste',
-    ),
-    (
-      title: 'General Dry Waste',
-      subtitle: 'Non-recyclable dry items — General bin',
-      type: 'General',
-    ),
   ];
 
   @override
@@ -67,9 +40,113 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
+  void _showItemDetails(WasteItemInfo item) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                WasteIconBadge(wasteType: item.category, size: 52),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        style: Theme.of(sheetContext)
+                            .textTheme
+                            .titleLarge
+                            ?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.darkText,
+                            ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${item.category} • ${item.binName}',
+                        style: const TextStyle(
+                          color: AppTheme.primaryGreen,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppTheme.softMint,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppTheme.borderGreen),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.lightbulb_outline_rounded,
+                    color: AppTheme.primaryGreen,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      item.tip,
+                      style: const TextStyle(
+                        color: AppTheme.darkText,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () => Navigator.of(sheetContext).pop(),
+                child: const Text('Got it'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Color _tagColor(String tag, ColorScheme colors) {
+    switch (tag) {
+      case 'Hazardous':
+        return colors.error;
+      case 'General Waste':
+        return const Color(0xFFD98218);
+      default:
+        return AppTheme.primaryGreen;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final normalized = _query.trim().toLowerCase();
+
+    final matchingItems = normalized.isEmpty
+        ? kWasteItemsCatalog
+        : kWasteItemsCatalog.where((item) => item.matches(normalized)).toList();
+
     final matchingBins = normalized.isEmpty
         ? widget.bins
         : widget.bins
@@ -78,15 +155,6 @@ class _SearchScreenState extends State<SearchScreen> {
                 b.location.toLowerCase().contains(normalized) ||
                 b.wasteType.toLowerCase().contains(normalized) ||
                 b.status.toLowerCase().contains(normalized))
-            .toList();
-
-    final matchingGuides = normalized.isEmpty
-        ? _items
-        : _items
-            .where((item) =>
-                item.title.toLowerCase().contains(normalized) ||
-                item.subtitle.toLowerCase().contains(normalized) ||
-                item.type.toLowerCase().contains(normalized))
             .toList();
 
     return Scaffold(
@@ -98,7 +166,7 @@ class _SearchScreenState extends State<SearchScreen> {
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
             decoration: InputDecoration(
-              hintText: 'Search bins, locations, or waste items...',
+              hintText: 'Search paper, plastic, food, batteries...',
               prefixIcon: const Icon(
                 Icons.search_rounded,
                 color: AppTheme.primaryGreen,
@@ -137,13 +205,84 @@ class _SearchScreenState extends State<SearchScreen> {
                       selected ? AppTheme.primaryGreen : AppTheme.borderGreen,
                 ),
                 onPressed: () {
-                  _searchController.text = tag;
-                  setState(() => _query = tag);
+                  if (selected) {
+                    _searchController.clear();
+                    setState(() => _query = '');
+                  } else {
+                    _searchController.text = tag;
+                    setState(() => _query = tag);
+                  }
                 },
               );
             }).toList(),
           ),
           const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Waste Items (${matchingItems.length})',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.darkText,
+                    ),
+              ),
+              TextButton(
+                onPressed: widget.onOpenCategories,
+                child: const Text('Categories'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (matchingItems.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                'No matching waste items. Try "paper", "plastic", "food", or "batteries".',
+                style: TextStyle(color: AppTheme.mutedText),
+              ),
+            )
+          else
+            ...matchingItems.map((item) {
+              final badgeColor = _tagColor(item.disposalTag, colors);
+              return Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                child: ListTile(
+                  leading: WasteIconBadge(wasteType: item.category),
+                  title: Text(
+                    item.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.darkText,
+                    ),
+                  ),
+                  subtitle: Text(
+                    '${item.binName} • ${item.category}',
+                    style: const TextStyle(color: AppTheme.mutedText),
+                  ),
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: badgeColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      item.disposalTag,
+                      style: TextStyle(
+                        color: badgeColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  onTap: () => _showItemDetails(item),
+                ),
+              );
+            }),
+          const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -165,7 +304,7 @@ class _SearchScreenState extends State<SearchScreen> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'No matching bins found.',
+                'No matching smart bins found.',
                 style: TextStyle(color: AppTheme.mutedText),
               ),
             )
@@ -188,47 +327,6 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                   ),
                   onTap: widget.onOpenBins,
-                ),
-              ),
-            ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Waste Items (${matchingGuides.length})',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.darkText,
-                    ),
-              ),
-              TextButton(
-                onPressed: widget.onOpenCategories,
-                child: const Text('Categories'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          if (matchingGuides.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'No matching waste items found.',
-                style: TextStyle(color: AppTheme.mutedText),
-              ),
-            )
-          else
-            ...matchingGuides.map(
-              (item) => Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: WasteIconBadge(wasteType: item.type),
-                  title: Text(
-                    item.title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(item.subtitle),
-                  onTap: widget.onOpenCategories,
                 ),
               ),
             ),

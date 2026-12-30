@@ -18,7 +18,7 @@ Clean, simple full-stack smart waste tracking and recycling application built wi
 - **Green & White Material 3 Design**: Pure white surfaces (`#FFFFFF`), eco-green primary (`#1E8449`), soft mint tints (`#ECF8F0`), and hairline green borders (`#D4EBD9`).
 - **Bottom Navigation (5 Tabs)**:
   - **Home**: Personalized **Welcome** message, green **WasteBox Message** banner (**Report waste** / **View bins**), live **Search bar**, **Waste Categories**, **Quick Eco Quiz** card, 2×2 metrics grid, and **Daily Eco Tips**.
-  - **Search**: Live search across smart bins, locations, and waste items with quick filter tags.
+  - **Search**: Searchable waste items catalog (`Source-Code/lib/data/waste_items.dart`) for **paper**, **plastic**, **food**, **batteries**, cans, bulbs, and more — showing the right bin, disposal badge (**Recyclable** / **Compostable** / **Hazardous**), disposal tip bottom sheet, quick filter chips, and matching smart bins.
   - **Categories**: 2-column grid of waste categories (**Organic**, **Plastic**, **Paper**, **E-Waste**, **General**) with waste icons and links to the **Guide** and **Bins** pages.
   - **Quiz**: Interactive 5-question **Eco Quiz** with progress bar, score counter, tips, and **Play Again**.
   - **Profile**: Displays user name/email, bins/pickup counts, shortcuts to **Report Waste** and **Segregation Guide**, and **Log Out**.
@@ -42,6 +42,7 @@ wastebox/
 ├── Source-Code/      # Flutter & Dart app (Android + Web)
 │   └── lib/
 │       ├── core/     # API endpoint constants (api_config.dart)
+│       ├── data/     # Searchable waste items catalog (waste_items.dart)
 │       ├── models/   # WasteBin & PickupRequest models
 │       ├── screens/  # Splash, Login, SignUp, Dashboard, Search, Categories, Quiz, Profile, Bins, Report, Guide
 │       ├── services/ # Local persistence service (shared_preferences)
