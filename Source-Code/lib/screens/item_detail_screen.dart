@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/waste_items.dart';
 import '../theme/app_theme.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/waste_icon_badge.dart';
 
 class ItemDetailScreen extends StatelessWidget {
@@ -13,19 +14,7 @@ class ItemDetailScreen extends StatelessWidget {
   final WasteItemInfo item;
 
   Widget _buildImagePreview(Color accentColor) {
-    if (item.imageAsset != null && item.imageAsset!.isNotEmpty) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(22),
-        child: Image.asset(
-          item.imageAsset!,
-          height: 200,
-          width: double.infinity,
-          fit: BoxFit.cover,
-        ),
-      );
-    }
-
-    return Container(
+    final fallbackArtwork = Container(
       height: 196,
       width: double.infinity,
       decoration: BoxDecoration(
@@ -81,6 +70,21 @@ class ItemDetailScreen extends StatelessWidget {
         ],
       ),
     );
+
+    if (item.imageAsset != null && item.imageAsset!.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Image.asset(
+          item.imageAsset!,
+          height: 200,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => fallbackArtwork,
+        ),
+      );
+    }
+
+    return fallbackArtwork;
   }
 
   @override
@@ -89,9 +93,11 @@ class ItemDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(item.name)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        children: [
+      body: ResponsiveContainer(
+        maxWidth: 720,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          children: [
           // Item Image / Visual Preview
           _buildImagePreview(accentColor),
           const SizedBox(height: 20),
@@ -261,7 +267,8 @@ class ItemDetailScreen extends StatelessWidget {
               ],
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }
