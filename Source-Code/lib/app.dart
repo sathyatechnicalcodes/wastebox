@@ -136,6 +136,7 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
             userEmail: _userEmail,
             onReportTap: () => _openReportPage(shellContext),
             onViewBinsTap: () => _openBinsPage(shellContext),
+            onQuizTap: () => setState(() => _selectedIndex = 3),
           ),
           SearchScreen(
             bins: _bins,

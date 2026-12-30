@@ -13,6 +13,7 @@ class DashboardScreen extends StatefulWidget {
     required this.pickups,
     required this.onReportTap,
     required this.onViewBinsTap,
+    this.onQuizTap,
     this.userName,
     this.userEmail,
   });
@@ -21,6 +22,7 @@ class DashboardScreen extends StatefulWidget {
   final List<PickupRequest> pickups;
   final VoidCallback onReportTap;
   final VoidCallback onViewBinsTap;
+  final VoidCallback? onQuizTap;
   final String? userName;
   final String? userEmail;
 
@@ -454,7 +456,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
                   FilledButton(
-                    onPressed: _openQuizDialog,
+                    onPressed: widget.onQuizTap ?? _openQuizDialog,
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,

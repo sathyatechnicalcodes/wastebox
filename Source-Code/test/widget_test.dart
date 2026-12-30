@@ -114,6 +114,15 @@ void main() {
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
     expect(find.text('Eco Quiz'), findsOneWidget);
+    expect(find.text('Question 1 of 6'), findsOneWidget);
+    expect(
+      find.text('Which waste category does this item belong to?'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Wet Waste'));
+    await tester.pumpAndSettle();
+    expect(find.text('Score: 1'), findsOneWidget);
+    expect(find.text('Next Question'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
