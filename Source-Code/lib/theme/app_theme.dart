@@ -42,9 +42,32 @@ abstract final class AppTheme {
             side: BorderSide(color: borderGreen),
           ),
         ),
+        dialogTheme: const DialogThemeData(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(20)),
+          ),
+        ),
+        snackBarTheme: const SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: darkText,
+          contentTextStyle: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+          ),
+        ),
+        dividerTheme: const DividerThemeData(
+          color: borderGreen,
+          thickness: 1,
+          space: 1,
+        ),
         navigationBarTheme: NavigationBarThemeData(
           backgroundColor: Colors.white,
           indicatorColor: softMint,
+          elevation: 2,
           iconTheme: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
               return const IconThemeData(color: primaryGreen);
@@ -74,6 +97,23 @@ abstract final class AppTheme {
             textStyle: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: primaryGreen,
+            side: const BorderSide(color: borderGreen),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: primaryGreen,
+            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: const Color(0xFFF6FBF7),
@@ -99,10 +139,32 @@ abstract final class AppTheme {
           brightness: Brightness.dark,
         ),
         scaffoldBackgroundColor: const Color(0xFF0E1812),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF0E1812),
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+        ),
         cardTheme: const CardThemeData(
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(18)),
+            side: BorderSide(color: Color(0xFF23382B)),
+          ),
+        ),
+        snackBarTheme: const SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+          ),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            textStyle: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
       );
