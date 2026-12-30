@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wastebox_app/app.dart';
 
 void main() {
-  testWidgets('Splash -> Login -> WasteBox shell flow', (tester) async {
+  testWidgets('Splash -> Login -> Sign Up -> WasteBox Home flow', (tester) async {
     await tester.pumpWidget(const WasteBoxApp());
 
     // Splash screen
@@ -13,30 +13,34 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
-    // Login screen & Sign Up toggle
+    // Login screen -> navigate to Sign Up page
     expect(find.text('Welcome to WasteBox'), findsOneWidget);
-    expect(find.text('Login'), findsOneWidget);
-    expect(find.text('Sign Up'), findsOneWidget);
-
     await tester.tap(find.text('Sign Up'));
     await tester.pumpAndSettle();
-    expect(find.text('Create Account'), findsOneWidget);
-    await tester.tap(find.text('Login'));
-    await tester.pumpAndSettle();
 
-    // Enter valid demo credentials and sign in
+    // Sign Up screen with Name, Email, Password, Confirm Password
+    expect(find.text('Join WasteBox'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Name'),
+      'Sathya',
+    );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Email'),
-      'user@wastebox.app',
+      'sathya@wastebox.app',
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Password'),
       'secret123',
     );
-    await tester.tap(find.text('Login'));
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Confirm Password'),
+      'secret123',
+    );
+    await tester.tap(find.text('Create Account'));
     await tester.pumpAndSettle();
 
-    // Main app shell
+    // Home dashboard greets user and renders bottom navigation
+    expect(find.text('Hi, Sathya'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Bins'), findsOneWidget);
     expect(find.text('Report'), findsOneWidget);

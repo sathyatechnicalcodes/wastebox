@@ -11,9 +11,10 @@ Clean, simple full-stack smart waste tracking and recycling application built wi
 ## Features
 
 ### Flutter & Dart Mobile / Web App (`Source-Code/`)
-- **App Flow**: `Splash Screen` → `Login / Sign Up` → `Main Dashboard` (`Home`, `Bins`, `Report`, `Guide`).
+- **App Flow**: `Splash Screen` → `Login` / `Sign Up` → `Home Dashboard` (`Home`, `Bins`, `Report`, `Guide`).
 - **Splash Screen**: Clean green-and-white intro screen featuring the **WasteBox** logo, application name, waste-category icons, and a **Get Started** button.
-- **Login / Sign Up Screen**: Email and password inputs with validation and password visibility toggle, **Login** button, and **Sign Up** mode toggle (with demo-mode local validation).
+- **Login Screen**: Email and password inputs with validation, password visibility toggle, **Login** button, and **Sign Up** navigation link (demo-mode local validation).
+- **Sign Up Screen**: Dedicated registration screen with **Name**, **Email**, **Password**, and **Confirm Password** fields (including matching-password validation and visibility toggles). After sign up, the Home dashboard greets the user by name.
 - **Green & White Material 3 Design**: Pure white surfaces (`#FFFFFF`), eco-green primary (`#1E8449`), soft mint tints (`#ECF8F0`), and hairline green borders (`#D4EBD9`).
 - **Home Dashboard**: WasteBox status banner, quick actions (**Report waste** / **View bins**), waste-category icon tiles (**Organic**, **Plastic**, **Paper**, **E-Waste**), and a 2×2 overview grid.
 - **Smart Bins Screen**: Filter bins by status (`All`, `Empty`, `Half`, `Full`), inspect fill levels, and mark bins empty.
@@ -37,7 +38,7 @@ wastebox/
 │   └── lib/
 │       ├── core/     # API endpoint constants (api_config.dart)
 │       ├── models/   # WasteBin & PickupRequest models
-│       ├── screens/  # Splash, Login, Dashboard, Bins, Report, Guide screens
+│       ├── screens/  # Splash, Login, SignUp, Dashboard, Bins, Report, Guide screens
 │       ├── services/ # Local persistence service (shared_preferences)
 │       ├── theme/    # Green & white Material 3 AppTheme
 │       └── widgets/  # WasteBoxLogo, WasteIconBadge, StatCard, BinCard

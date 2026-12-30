@@ -12,12 +12,16 @@ class DashboardScreen extends StatelessWidget {
     required this.pickups,
     required this.onReportTap,
     required this.onViewBinsTap,
+    this.userName,
+    this.userEmail,
   });
 
   final List<WasteBin> bins;
   final List<PickupRequest> pickups;
   final VoidCallback onReportTap;
   final VoidCallback onViewBinsTap;
+  final String? userName;
+  final String? userEmail;
 
   static const _wasteCategories = [
     ('Organic', Icons.compost),
@@ -58,7 +62,11 @@ class DashboardScreen extends StatelessWidget {
                           ),
                     ),
                     Text(
-                      'Clean & smart waste tracker',
+                      (userName != null && userName!.isNotEmpty)
+                          ? 'Hi, $userName'
+                          : (userEmail != null && userEmail!.isNotEmpty)
+                              ? userEmail!
+                              : 'Clean & smart waste tracker',
                       style: Theme.of(context)
                           .textTheme
                           .bodySmall

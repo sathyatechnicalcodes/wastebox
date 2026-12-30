@@ -6,11 +6,12 @@ import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/report_screen.dart';
+import 'screens/signup_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/wastebox_service.dart';
 import 'theme/app_theme.dart';
 
-enum _AppStage { splash, login, home }
+enum _AppStage { splash, login, signUp, home }
 
 class WasteBoxApp extends StatefulWidget {
   const WasteBoxApp({super.key});
@@ -24,6 +25,8 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
 
   _AppStage _stage = _AppStage.splash;
   int _selectedIndex = 0;
+  String? _userName;
+  String? _userEmail;
   List<WasteBin> _bins = WasteBoxService.seedBins();
   List<PickupRequest> _pickups = WasteBoxService.seedPickups();
 
@@ -77,6 +80,8 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       DashboardScreen(
         bins: _bins,
         pickups: _pickups,
+        userName: _userName,
+        userEmail: _userEmail,
         onReportTap: () => setState(() => _selectedIndex = 2),
         onViewBinsTap: () => setState(() => _selectedIndex = 1),
       ),
@@ -128,7 +133,21 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       case _AppStage.login:
         return LoginScreen(
           key: const ValueKey('login-screen'),
-          onAuthenticated: (_) => setState(() => _stage = _AppStage.home),
+          onAuthenticated: (email) => setState(() {
+            _userEmail = email;
+            _stage = _AppStage.home;
+          }),
+          onSignUpTap: () => setState(() => _stage = _AppStage.signUp),
+        );
+      case _AppStage.signUp:
+        return SignUpScreen(
+          key: const ValueKey('signup-screen'),
+          onSignedUp: (name, email) => setState(() {
+            _userName = name;
+            _userEmail = email;
+            _stage = _AppStage.home;
+          }),
+          onBackToLogin: () => setState(() => _stage = _AppStage.login),
         );
       case _AppStage.home:
         return _buildMainShell();

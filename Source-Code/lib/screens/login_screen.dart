@@ -7,9 +7,11 @@ class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
     required this.onAuthenticated,
+    required this.onSignUpTap,
   });
 
   final ValueChanged<String> onAuthenticated;
+  final VoidCallback onSignUpTap;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -17,32 +19,21 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  bool _isSignUp = false;
   bool _obscurePassword = true;
 
   @override
   void dispose() {
-    _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
-  void _toggleMode() {
-    setState(() {
-      _isSignUp = !_isSignUp;
-      _formKey.currentState?.reset();
-    });
-  }
-
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    final email = _emailController.text.trim();
-    widget.onAuthenticated(email);
+    widget.onAuthenticated(_emailController.text.trim());
   }
 
   @override
@@ -51,7 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
           child: Form(
             key: _formKey,
             child: Column(
@@ -70,7 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  _isSignUp ? 'Create Account' : 'Welcome to WasteBox',
+                  'Welcome to WasteBox',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
@@ -79,37 +70,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  _isSignUp
-                      ? 'Sign up to start tracking waste & recycling.'
-                      : 'Login with your email and password to continue.',
+                  'Login with your email and password to continue.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppTheme.mutedText,
                       ),
                 ),
                 const SizedBox(height: 28),
-                if (_isSignUp) ...[
-                  TextFormField(
-                    controller: _nameController,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Full name',
-                      hintText: 'e.g. Sathya',
-                      prefixIcon: Icon(
-                        Icons.person_outline,
-                        color: AppTheme.primaryGreen,
-                      ),
-                    ),
-                    validator: (value) {
-                      if (!_isSignUp) return null;
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your name';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                ],
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -175,9 +142,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: Text(
-                    _isSignUp ? 'Sign Up' : 'Login',
-                    style: const TextStyle(
+                  child: const Text(
+                    'Login',
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
@@ -187,17 +154,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      _isSignUp
-                          ? 'Already have an account?'
-                          : "Don't have an account?",
-                      style: const TextStyle(color: AppTheme.mutedText),
+                    const Text(
+                      "Don't have an account?",
+                      style: TextStyle(color: AppTheme.mutedText),
                     ),
                     TextButton(
-                      onPressed: _toggleMode,
-                      child: Text(
-                        _isSignUp ? 'Login' : 'Sign Up',
-                        style: const TextStyle(
+                      onPressed: widget.onSignUpTap,
+                      child: const Text(
+                        'Sign Up',
+                        style: TextStyle(
                           color: AppTheme.primaryGreen,
                           fontWeight: FontWeight.w800,
                         ),
