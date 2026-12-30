@@ -4,10 +4,13 @@ import 'models/waste_bin.dart';
 import 'screens/bins_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/report_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/wastebox_service.dart';
 import 'theme/app_theme.dart';
+
+enum _AppStage { splash, login, home }
 
 class WasteBoxApp extends StatefulWidget {
   const WasteBoxApp({super.key});
@@ -19,7 +22,7 @@ class WasteBoxApp extends StatefulWidget {
 class _WasteBoxAppState extends State<WasteBoxApp> {
   final _service = WasteBoxService();
 
-  bool _showSplash = true;
+  _AppStage _stage = _AppStage.splash;
   int _selectedIndex = 0;
   List<WasteBin> _bins = WasteBoxService.seedBins();
   List<PickupRequest> _pickups = WasteBoxService.seedPickups();
@@ -115,6 +118,23 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
     );
   }
 
+  Widget _buildStage() {
+    switch (_stage) {
+      case _AppStage.splash:
+        return SplashScreen(
+          key: const ValueKey('splash-screen'),
+          onGetStarted: () => setState(() => _stage = _AppStage.login),
+        );
+      case _AppStage.login:
+        return LoginScreen(
+          key: const ValueKey('login-screen'),
+          onAuthenticated: (_) => setState(() => _stage = _AppStage.home),
+        );
+      case _AppStage.home:
+        return _buildMainShell();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -125,12 +145,7 @@ class _WasteBoxAppState extends State<WasteBoxApp> {
       themeMode: ThemeMode.system,
       home: AnimatedSwitcher(
         duration: const Duration(milliseconds: 280),
-        child: _showSplash
-            ? SplashScreen(
-                key: const ValueKey('splash-screen'),
-                onGetStarted: () => setState(() => _showSplash = false),
-              )
-            : _buildMainShell(),
+        child: _buildStage(),
       ),
     );
   }
