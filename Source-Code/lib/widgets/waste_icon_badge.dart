@@ -23,6 +23,49 @@ IconData wasteTypeIcon(String wasteType) {
   }
 }
 
+IconData wasteItemIcon(String iconKey) {
+  switch (iconKey) {
+    case 'vegetable':
+      return Icons.eco_outlined;
+    case 'fruit':
+      return Icons.local_florist_outlined;
+    case 'food':
+      return Icons.restaurant_outlined;
+    case 'coffee':
+      return Icons.local_cafe_outlined;
+    case 'garden':
+      return Icons.park_outlined;
+    case 'paper':
+      return Icons.description_outlined;
+    case 'cardboard':
+      return Icons.inventory_2_outlined;
+    case 'bottle':
+      return Icons.water_drop_outlined;
+    case 'glass':
+      return Icons.wine_bar_outlined;
+    case 'newspaper':
+      return Icons.newspaper_outlined;
+    case 'container':
+      return Icons.takeout_dining_outlined;
+    case 'can':
+      return Icons.recycling;
+    case 'battery':
+      return Icons.battery_alert_outlined;
+    case 'medicine':
+      return Icons.medication_outlined;
+    case 'chemical':
+      return Icons.science_outlined;
+    case 'bulb':
+      return Icons.lightbulb_outline_rounded;
+    case 'ewaste':
+      return Icons.cable_outlined;
+    case 'spray':
+      return Icons.cleaning_services_outlined;
+    default:
+      return Icons.delete_outline;
+  }
+}
+
 Color wasteCategoryColor(String category) {
   switch (category.toLowerCase()) {
     case 'wet waste':
@@ -72,11 +115,13 @@ class WasteIconBadge extends StatelessWidget {
     required this.wasteType,
     this.size = 44,
     this.color,
+    this.iconOverride,
   });
 
   final String wasteType;
   final double size;
   final Color? color;
+  final IconData? iconOverride;
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +135,7 @@ class WasteIconBadge extends StatelessWidget {
         border: Border.all(color: tint.withValues(alpha: 0.28)),
       ),
       child: Icon(
-        wasteTypeIcon(wasteType),
+        iconOverride ?? wasteTypeIcon(wasteType),
         color: tint,
         size: size * 0.52,
       ),

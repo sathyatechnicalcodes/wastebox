@@ -20,6 +20,7 @@ Clean, simple full-stack smart waste tracking and recycling application built wi
   - **Home**: Personalized **Welcome** message, green **WasteBox Message** banner (**Report waste** / **View bins**), live **Search bar**, **Waste Categories**, **Quick Eco Quiz** card, 2×2 metrics grid, and **Daily Eco Tips**.
   - **Search**: Searchable waste items catalog (`Source-Code/lib/data/waste_items.dart`) for **paper**, **plastic**, **food**, **batteries**, cans, bulbs, and more — showing the right bin, disposal badge (**Recyclable** / **Compostable** / **Hazardous**), disposal tip bottom sheet, quick filter chips, and matching smart bins.
   - **Categories**: Three main waste categories — **Wet Waste** (Green Bin • Compostable), **Dry Waste** (Blue Bin • Recyclable), and **Hazardous Waste** (Red Bin • Handle Safely). Tapping any category opens `CategoryDetailScreen` showing every item with a simple description and disposal tip (**Vegetable Peels**, **Fruit Waste**, **Leftover Food** under **Wet Waste**; **Paper**, **Cardboard**, **Plastic Bottles**, **Glass** under **Dry Waste**; **Batteries**, **Expired Medicines**, **Paint & Chemicals**, **CFL & LED Bulbs**, **E-Waste & Chargers**, **Aerosol & Spray Cans** under **Hazardous Waste**).
+  - **Item Detail Screen** (`ItemDetailScreen`): Selecting any waste item from **Search** or **Categories** displays its **name**, visual preview (**image** support via optional `imageAsset` with distinct Material icon artwork fallback), **waste category** & target bin badge, simple description, numbered **Disposal Instructions**, and eco tip.
   - **Quiz**: Interactive 5-question **Eco Quiz** with progress bar, score counter, tips, and **Play Again**.
   - **Profile**: Displays user name/email, bins/pickup counts, shortcuts to **Report Waste** and **Segregation Guide**, and **Log Out**.
 - **Smart Bins Screen**: Filter bins by status (`All`, `Empty`, `Half`, `Full`), inspect fill levels, and mark bins empty.
@@ -44,7 +45,7 @@ wastebox/
 │       ├── core/     # API endpoint constants (api_config.dart)
 │       ├── data/     # Searchable waste items catalog (waste_items.dart)
 │       ├── models/   # WasteBin & PickupRequest models
-│       ├── screens/  # Splash, Login, SignUp, Dashboard, Search, Categories, Quiz, Profile, Bins, Report, Guide
+│       ├── screens/  # Splash, Login, SignUp, Dashboard, Search, Categories, CategoryDetail, ItemDetail, Quiz, Profile, Bins, Report, Guide
 │       ├── services/ # Local persistence service (shared_preferences)
 │       ├── theme/    # Green & white Material 3 AppTheme
 │       └── widgets/  # WasteBoxLogo, WasteIconBadge, StatCard, BinCard

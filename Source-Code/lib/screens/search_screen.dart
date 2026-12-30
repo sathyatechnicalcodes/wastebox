@@ -4,6 +4,7 @@ import '../data/waste_items.dart';
 import '../models/waste_bin.dart';
 import '../theme/app_theme.dart';
 import '../widgets/waste_icon_badge.dart';
+import 'item_detail_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({
@@ -39,106 +40,6 @@ class _SearchScreenState extends State<SearchScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
-  }
-
-  void _showItemDetails(WasteItemInfo item) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                WasteIconBadge(
-                  wasteType: item.mainCategory,
-                  size: 52,
-                  color: wasteCategoryColor(item.mainCategory),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.name,
-                        style: Theme.of(sheetContext)
-                            .textTheme
-                            .titleLarge
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.darkText,
-                            ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${item.mainCategory} • ${item.binName}',
-                        style: TextStyle(
-                          color: wasteCategoryColor(item.mainCategory),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(
-              item.description,
-              style: const TextStyle(
-                color: AppTheme.darkText,
-                fontSize: 14,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppTheme.softMint,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.borderGreen),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.lightbulb_outline_rounded,
-                    color: AppTheme.primaryGreen,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      item.tip,
-                      style: const TextStyle(
-                        color: AppTheme.darkText,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => Navigator.of(sheetContext).pop(),
-                child: const Text('Got it'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   @override
@@ -253,6 +154,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   leading: WasteIconBadge(
                     wasteType: item.mainCategory,
                     color: badgeColor,
+                    iconOverride: wasteItemIcon(item.iconKey),
                   ),
                   title: Text(
                     item.name,
@@ -285,7 +187,11 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                     ),
                   ),
-                  onTap: () => _showItemDetails(item),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ItemDetailScreen(item: item),
+                    ),
+                  ),
                 ),
               );
             }),

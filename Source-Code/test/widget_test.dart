@@ -78,6 +78,16 @@ void main() {
     expect(find.text('Vegetable Peels'), findsOneWidget);
     expect(find.text('Fruit Waste'), findsOneWidget);
     expect(find.text('Leftover Food'), findsOneWidget);
+
+    // Tap an item to display name, visual preview, category, and disposal steps
+    await tester.tap(find.text('Vegetable Peels'));
+    await tester.pumpAndSettle();
+    expect(find.text('Disposal Instructions'), findsOneWidget);
+    expect(find.text('Wet Waste'), findsWidgets);
+    expect(find.text('Green Bin'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.pageBack();
     await tester.pumpAndSettle();
 
