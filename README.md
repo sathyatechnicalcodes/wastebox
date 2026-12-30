@@ -30,7 +30,7 @@ Clean, simple full-stack smart waste tracking and recycling application built wi
 
 ### Node.js + Express Backend (`backend/`)
 - REST API backed by a local JSON file (`backend/data/db.json`) so no external database setup is needed.
-- Endpoints for smart bins, pickup requests, summary statistics, and health checks.
+- Built-in **Auth** (`/api/auth/register`, `/api/auth/login`, `/api/auth/me` with salted `scryptSync` password hashing), **Waste Categories** (`/api/categories`), searchable **Waste Items** (`/api/items`), **Quizzes & Score Grading** (`/api/quizzes`, `/api/quizzes/submit`, `/api/quizzes/results`), plus **Smart Bins**, **Pickups**, **Stats**, and **Health**.
 
 ### React.js + Vite Web Admin (`web-admin/`)
 - Responsive green-themed admin dashboard connected to the Node.js API via Vite `/api` proxy.
@@ -112,6 +112,17 @@ For Android devices/emulators, run `flutter run` inside `Source-Code/`.
 |---|---|---|
 | `GET` | `/api/health` | Health check |
 | `GET` | `/api/stats` | Summary metrics (total/full bins, avg fill, pickups, recyclables) |
+| `POST` | `/api/auth/register` | Register user (`name`, `email`, `password`, optional `confirmPassword`) |
+| `POST` | `/api/auth/login` | Login user (`email`, `password`) and return session token |
+| `GET` | `/api/auth/me` | Fetch authenticated user (`Authorization: Bearer <token>`) |
+| `GET` | `/api/categories` | List `Wet Waste`, `Dry Waste`, and `Hazardous Waste` |
+| `GET` | `/api/categories/:id` | Get category details and matching items (`wet`, `dry`, `hazardous`) |
+| `GET` | `/api/items?q=&category=` | Search waste items catalog |
+| `GET` | `/api/items/:id` | Get item details and disposal instructions |
+| `POST` | `/api/items` | Add a new waste item |
+| `GET` | `/api/quizzes` | List waste-category quiz questions |
+| `POST` | `/api/quizzes/submit` | Submit & grade quiz answers, returning score, review & saved result |
+| `GET` | `/api/quizzes/results` | Retrieve saved quiz scores and summary stats |
 | `GET` | `/api/bins` | List bins (`?status=Full&wasteType=Plastic`) |
 | `POST` | `/api/bins` | Create a smart bin |
 | `PATCH` | `/api/bins/:id` | Update bin details or fill level |

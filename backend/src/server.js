@@ -1,8 +1,12 @@
 const express = require('express');
 const cors = require('cors');
 const { port, corsOrigin } = require('./config');
+const authRouter = require('./routes/auth.routes');
 const binsRouter = require('./routes/bins.routes');
+const categoriesRouter = require('./routes/categories.routes');
+const itemsRouter = require('./routes/items.routes');
 const pickupsRouter = require('./routes/pickups.routes');
+const quizzesRouter = require('./routes/quizzes.routes');
 const statsRouter = require('./routes/stats.routes');
 
 const app = express();
@@ -11,9 +15,17 @@ app.use(cors({ origin: corsOrigin === '*' ? true : corsOrigin }));
 app.use(express.json());
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'wastebox-backend', timestamp: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    service: 'wastebox-backend',
+    timestamp: new Date().toISOString(),
+  });
 });
 
+app.use('/api/auth', authRouter);
+app.use('/api/categories', categoriesRouter);
+app.use('/api/items', itemsRouter);
+app.use('/api/quizzes', quizzesRouter);
 app.use('/api/bins', binsRouter);
 app.use('/api/pickups', pickupsRouter);
 app.use('/api/stats', statsRouter);
