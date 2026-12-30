@@ -6,6 +6,7 @@ import '../models/quiz_result.dart';
 import '../theme/app_theme.dart';
 import '../widgets/activity_progress_tile.dart';
 import '../widgets/eco_badge_card.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/waste_icon_badge.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -46,6 +47,40 @@ class ProfileScreen extends StatelessWidget {
     final hour = date.hour.toString().padLeft(2, '0');
     final minute = date.minute.toString().padLeft(2, '0');
     return '$day/$month/${date.year} • $hour:$minute';
+  }
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(
+          'Log out?',
+          style: TextStyle(
+            color: AppTheme.darkText,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: const Text(
+          'You can sign back in anytime to continue tracking your WasteBox progress.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            child: const Text('Log Out'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      onLogout();
+    }
   }
 
   @override
@@ -89,9 +124,11 @@ class ProfileScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
+      body: ResponsiveContainer(
+        maxWidth: 820,
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
           // User Name & Email Card
           Card(
             color: AppTheme.primaryGreen,
@@ -649,12 +686,13 @@ class ProfileScreen extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  onTap: onLogout,
+                  onTap: () => _confirmLogout(context),
                 ),
               ],
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }
