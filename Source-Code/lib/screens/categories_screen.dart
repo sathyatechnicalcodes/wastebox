@@ -33,7 +33,7 @@ class CategoriesScreen extends StatelessWidget {
       name: 'Hazardous Waste',
       binLabel: 'Red Bin • Handle Safely',
       description: 'Toxic, chemical, or electrical waste needing special disposal.',
-      examples: ['Batteries', 'LED bulbs', 'Chargers', 'Expired medicines'],
+      examples: ['Batteries', 'Medicines', 'Paint & chemicals', 'E-Waste'],
       color: Color(0xFFC43737),
     ),
   ];

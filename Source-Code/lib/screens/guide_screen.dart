@@ -22,7 +22,7 @@ class GuideScreen extends StatelessWidget {
     (
       title: 'Hazardous Waste',
       subtitle: 'Red Bin • Handle Safely',
-      examples: 'Batteries, chargers, LED bulbs, paint tins, expired medicines.',
+      examples: 'Batteries, expired medicines, paint & chemicals, CFL/LED bulbs, e-waste, spray cans.',
       color: Color(0xFFC43737),
     ),
   ];

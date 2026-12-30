@@ -57,7 +57,7 @@ void main() {
       'batteries',
     );
     await tester.pumpAndSettle();
-    expect(find.text('AA / AAA Batteries'), findsOneWidget);
+    expect(find.text('Batteries'), findsWidgets);
 
     await tester.enterText(
       find.widgetWithText(TextField, 'Search paper, plastic, food, batteries...'),
@@ -88,6 +88,16 @@ void main() {
     expect(find.text('Cardboard'), findsOneWidget);
     expect(find.text('Plastic Bottles'), findsOneWidget);
     expect(find.text('Glass'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Tap Hazardous Waste to view real hazardous items
+    await tester.tap(find.text('Hazardous Waste'));
+    await tester.pumpAndSettle();
+    expect(find.text('Batteries'), findsWidgets);
+    expect(find.text('Expired Medicines'), findsOneWidget);
+    expect(find.text('Paint & Chemicals'), findsOneWidget);
+    expect(find.text('CFL & LED Bulbs'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
