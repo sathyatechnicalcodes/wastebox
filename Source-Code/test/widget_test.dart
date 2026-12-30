@@ -41,7 +41,7 @@ void main() {
       find.widgetWithText(TextFormField, 'Confirm Password'),
       'secret123',
     );
-    await tester.tap(find.text('Create Account'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
     await tester.pumpAndSettle();
 
     // 4. Home dashboard + 5-tab bottom navigation
