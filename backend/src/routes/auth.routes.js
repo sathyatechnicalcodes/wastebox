@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const express = require('express');
 const { readDb, writeDb } = require('../data/store');
 const { isMongoConnected } = require('../db/mongoose');
+const Session = require('../models/session.model');
 const User = require('../models/user.model');
 
 const router = express.Router();
@@ -30,9 +31,18 @@ function sanitizeUser(user) {
   };
 }
 
-function createSession(userId) {
-  const db = readDb();
+function extractBearerToken(req) {
+  const header = req.headers.authorization || '';
+  return header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+}
+
+async function createSession(userId) {
   const token = crypto.randomBytes(24).toString('hex');
+  if (isMongoConnected()) {
+    await Session.create({ token, userId: String(userId) });
+    return token;
+  }
+  const db = readDb();
   db.sessions.push({
     token,
     userId: String(userId),
@@ -73,7 +83,7 @@ router.post('/register', async (req, res, next) => {
         email: normalizedEmail,
         passwordHash: hashPassword(rawPassword),
       });
-      const token = createSession(created._id);
+      const token = await createSession(created._id);
       return res.status(201).json({ user: sanitizeUser(created), token });
     }
 
@@ -93,7 +103,7 @@ router.post('/register', async (req, res, next) => {
 
     db.users.push(user);
     writeDb(db);
-    const token = createSession(user.id);
+    const token = await createSession(user.id);
 
     res.status(201).json({ user: sanitizeUser(user), token });
   } catch (err) {
@@ -117,7 +127,7 @@ router.post('/login', async (req, res, next) => {
       if (!user || !verifyPassword(rawPassword, user.passwordHash)) {
         return res.status(401).json({ error: 'Invalid email or password' });
       }
-      const token = createSession(user._id);
+      const token = await createSession(user._id);
       return res.json({ user: sanitizeUser(user), token });
     }
 
@@ -127,8 +137,27 @@ router.post('/login', async (req, res, next) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    const token = createSession(user.id);
+    const token = await createSession(user.id);
     res.json({ user: sanitizeUser(user), token });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/auth/logout
+router.post('/logout', async (req, res, next) => {
+  try {
+    const token = extractBearerToken(req);
+    if (token) {
+      if (isMongoConnected()) {
+        await Session.deleteOne({ token });
+      } else {
+        const db = readDb();
+        db.sessions = db.sessions.filter((s) => s.token !== token);
+        writeDb(db);
+      }
+    }
+    res.json({ loggedOut: true });
   } catch (err) {
     next(err);
   }
@@ -137,24 +166,27 @@ router.post('/login', async (req, res, next) => {
 // GET /api/auth/me
 router.get('/me', async (req, res, next) => {
   try {
-    const header = req.headers.authorization || '';
-    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    const token = extractBearerToken(req);
     if (!token) {
       return res.status(401).json({ error: 'Missing Bearer token' });
+    }
+
+    if (isMongoConnected()) {
+      const session = await Session.findOne({ token }).lean();
+      if (!session) {
+        return res.status(401).json({ error: 'Invalid or expired token' });
+      }
+      const user = await User.findById(session.userId).lean().catch(() => null);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      return res.json({ user: sanitizeUser(user) });
     }
 
     const db = readDb();
     const session = db.sessions.find((s) => s.token === token);
     if (!session) {
       return res.status(401).json({ error: 'Invalid or expired token' });
-    }
-
-    if (isMongoConnected()) {
-      const user = await User.findById(session.userId).lean().catch(() => null);
-      if (!user) {
-        return res.status(404).json({ error: 'User not found' });
-      }
-      return res.json({ user: sanitizeUser(user) });
     }
 
     const user = db.users.find((u) => u.id === session.userId);

@@ -15,7 +15,9 @@ router.get('/', (_req, res) => {
   const pendingPickups = db.pickups.filter((p) => p.status !== 'completed').length;
   const estimatedRecyclableKg = Math.round(
     db.bins
-      .filter((b) => ['Plastic', 'Paper', 'E-Waste'].includes(b.wasteType))
+      .filter((b) =>
+        ['Plastic', 'Paper', 'E-Waste', 'Dry Waste'].includes(b.wasteType)
+      )
       .reduce((sum, b) => sum + (b.capacityKg * b.fillLevel) / 100, 0)
   );
 

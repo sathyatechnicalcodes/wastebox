@@ -3,7 +3,16 @@ const { readDb, writeDb, getBinStatus } = require('../data/store');
 
 const router = express.Router();
 
-const ALLOWED_TYPES = ['General', 'Organic', 'Plastic', 'Paper', 'E-Waste'];
+const ALLOWED_TYPES = [
+  'General',
+  'Organic',
+  'Plastic',
+  'Paper',
+  'E-Waste',
+  'Wet Waste',
+  'Dry Waste',
+  'Hazardous Waste',
+];
 
 function serializeBin(bin) {
   return { ...bin, status: getBinStatus(bin.fillLevel) };
