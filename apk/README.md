@@ -1,15 +1,27 @@
-# apk/
+# Release APKs (`apk/`)
 
-Release APKs are copied here after a build. Generated artifacts — do not edit by hand.
+Copy the compiled release APK into this folder after building with Flutter on a machine that has the **Flutter SDK** and **Android SDK** installed.
+
+## Build & Run on Android Emulator
 
 ```powershell
-cd ..\Source-Code
+# 1. Verify Flutter & Android toolchain
+flutter doctor
+
+# 2. List and launch an Android emulator
+flutter emulators
+flutter emulators --launch <emulator_id>
+
+# 3. Install packages, analyze, test, and run on the emulator
+cd Source-Code
+flutter pub get
+flutter analyze
+flutter test
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000/api
+
+# 4. Generate a release APK and copy it here
 flutter build apk --release
-Copy-Item ..\Source-Code\build\app\outputs\flutter-apk\app-release.apk .\<app_name>-1.0.0.apk
+Copy-Item build\app\outputs\flutter-apk\app-release.apk ..\apk\wastebox-release.apk -Force
 ```
 
-Install on a connected phone with `adb install -r <file>.apk`, or with
-`flutter install` from `Source-Code/`.
-
-Release builds currently use the Flutter debug signing config. Configure a production
-keystore before publishing to a store.
+> Use `--dart-define=API_BASE_URL=https://your-api.example.com/api` when targeting a deployed HTTPS backend.

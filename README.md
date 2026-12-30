@@ -124,6 +124,7 @@ For Android devices/emulators, run `flutter run` inside `Source-Code/`.
 | `GET` | `/api/stats` | Summary metrics (total/full bins, avg fill, pickups, recyclables) |
 | `POST` | `/api/auth/register` | Register user (`name`, `email`, `password`, optional `confirmPassword`) |
 | `POST` | `/api/auth/login` | Login user (`email`, `password`) and return session token |
+| `POST` | `/api/auth/logout` | Invalidate the active Bearer session token |
 | `GET` | `/api/auth/users` | List registered users (sanitized for admin) |
 | `GET` | `/api/auth/me` | Fetch authenticated user (`Authorization: Bearer <token>`) |
 | `GET` | `/api/categories` | List `Wet Waste`, `Dry Waste`, and `Hazardous Waste` |
